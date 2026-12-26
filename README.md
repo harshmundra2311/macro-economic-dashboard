@@ -1,76 +1,146 @@
 # India Macro & Sector Dashboard
 
-A local, offline dashboard that tracks India's economy and the KPIs of 10 major sectors from an
-investor's point of view. Every number comes with a plain-English explanation and a transparent
-🟢/🟡/🔴 signal.
+A dashboard that shows how India's economy is doing, and what that means for shares, in plain English.
 
-Everything runs on this computer. Data is downloaded from public sources into a local database file
-(`data/dashboard.db`) and shown in your browser at `http://localhost:8501`. Nothing is uploaded anywhere.
+- **Economy:** GDP, inflation, interest rates, bond yields (5, 10, 20, 30 years), rupee, crude oil, Nifty and Sensex
+- **10 sectors:** banking, capital goods, FMCG, retail, auto, cement & real estate, IT, pharma, metals, energy
+- **100 companies:** the top 10 in each sector, with their key numbers and risk alerts
+- Every number has a 🟢 good / 🟡 okay / 🔴 bad signal and a short "what this means" note
+- 🚨 **Panic alerts** when a number crosses a level where real trouble tends to start
 
-## Quick start
+It runs on your own computer and opens in your web browser. Your data stays on your computer.
 
-1. Double-click **`Start Dashboard.bat`**. Your browser opens the dashboard.
-2. Click **🔄 Refresh macro data** in the sidebar whenever you want fresh numbers (takes about 4 minutes;
-   MoSPI is the slowest source). Or double-click **`Refresh Data.bat`** without opening the dashboard.
-3. Click **🏢 Refresh company data** for the Companies page (reads 100 company pages one at a
-   time, about 4-5 minutes). From the command line: `python -m macrodash.refresh --companies`.
-4. Optional: type in values for indicators that have no free API (bank credit, GST, PMI, auto sales,
-   and others) on the **Data & refresh** page.
+---
 
-First time on a new computer: `pip install -r requirements.txt`
+## 1. One-time setup
 
-## Pages
+You need **Python 3.10 or newer**.
 
-| Page | What it answers |
-|---|---|
-| **Macro cockpit** | Where is the cycle? Growth, inflation, rates, bond yields 5/10/20/30Y, rupee, oil, Nifty & Sensex, 🚨 panic monitor |
-| **Sector deep-dive** | One sector at a time: drivers, playbook, index vs Nifty, KPI scorecard and charts |
-| **Companies** | Top 10 companies per sector: KPIs and KRIs (risk indicators), 🚨 alerts, peer comparison, charts, industry KPIs you type in |
-| **Sector heatmap** | All sectors side by side: macro backdrop vs stock performance, and the mismatches |
-| **Indicator explorer** | Any single indicator: full history, insight, explanation, data download |
-| **Data & refresh** | Source status, manual data entry, database inventory |
-| **How to read this** | How signals work, macro investing principles, data notes |
+1. **Install Python.** Download it from [python.org/downloads](https://www.python.org/downloads/).
+   On Windows, tick **"Add Python to PATH"** on the first screen of the installer.
+2. **Download this project.** On GitHub, click the green **Code** button → **Download ZIP**, then unzip it.
+   Or, if you use git:
+   ```
+   git clone https://github.com/harshmundra2311/macro-economic-dashboard.git
+   ```
+3. **Install the required packages.** Open a terminal (on Windows: Command Prompt) inside the project folder
+   and run:
+   ```
+   pip install -r requirements.txt
+   ```
 
-## Data sources
+## 2. Start the dashboard
 
-| Source | Data | Method |
+- **Windows:** double-click **`Start Dashboard.bat`**.
+- **Mac / Linux:** in the project folder, run `python -m streamlit run app/main.py`.
+
+Your browser opens at **http://localhost:8501**. Keep the black terminal window open while you use the
+dashboard; close it to stop.
+
+## 3. Download the data (first time, then whenever you want fresh numbers)
+
+The first time, the dashboard is empty. In the left sidebar:
+
+| Button | What it downloads | Time |
 |---|---|---|
-| MoSPI eSankhyiki API | GDP & components, GVA by sector, CPI, IIP (with industry detail), WPI | automatic |
-| Yahoo Finance | Nifty 50/500, Sensex and sector indices, India VIX, USD/INR, Brent, gold, US 10Y, DXY | automatic |
-| FBIL | Government bond yields 3M to 30Y (5/10/20/30Y on the dashboard) | automatic |
-| screener.in (public company pages) | Quarterly results, P&L, balance sheet, cash flow, shareholding for 100 companies | automatic, "Refresh company data" button |
-| Company investor presentations | CASA, CRAR, NIM, order book, volumes... | manual, Companies page |
-| FRED | India 10Y yield before 2018, exports/imports, forex reserves, REER, Fed funds | automatic |
-| RBI website | Live repo/CRR/SLR/SDF/MSF/91-day T-bill; repo history in `data/seed/policy_rates.csv` | automatic |
-| World Bank | Annual long-run context | automatic |
-| `data/manual/manual_data.csv` | Bank credit & deposits, GNPA, GST, PMI, auto sales, UPI, power demand, housing, core sector | you enter |
+| **🔄 Refresh macro data** | Economy, markets, bond yields, RBI rates | 3-4 minutes |
+| **🏢 Refresh company data** | Results of the 100 companies | 4-5 minutes |
 
-## Customising
+Refresh macro data about once a week, or after big releases (inflation around the 12th, GDP at the end of
+each quarter). Refresh company data after the results season (Jan, Apr, Jul, Oct).
 
-- **`config/catalog.yaml`**: every indicator's explanation, signal thresholds, sector mapping and chart
-  reference lines. Edit the text or thresholds to match your own views; the dashboard picks up changes
-  on reload. Panic levels (🚨) are under `panic:` for each indicator.
-- **`config/companies.yaml`**: the companies per sector (use the code from the company's screener.in web
-  address) and every company KPI/KRI with its thresholds, panic level and explanation.
-- **`macrodash/fetchers/yahoo.py`**: add tickers, or edit the capital-goods stock basket.
-- **`macrodash/fetchers/*.py`**: one file per data source; add new sources by following the same pattern
-  and registering them in `macrodash/fetchers/__init__.py`.
+On Windows you can also double-click **`Refresh Data.bat`** to refresh without opening the dashboard.
 
-## Project layout
+## 4. The pages
 
-```
-app/                  Streamlit UI (main.py + views/ for each page)
-config/catalog.yaml   indicator & sector definitions, explanations, thresholds
-data/                 dashboard.db (created on refresh), seed/ and manual/ CSVs
-macrodash/            data layer: fetchers, database, analytics (signals & insights), charts
-```
+| Page | Use it to |
+|---|---|
+| 🏛️ **Macro cockpit** | See the big picture: is the economy speeding up or slowing down? Check the 🚨 Panic monitor at the top. |
+| 🏭 **Sector deep-dive** | Pick a sector: what drives it, how its shares are doing vs the Nifty, its top 10 companies |
+| 🏢 **Companies** | Compare the 10 biggest companies in a sector, see risk alerts, open charts for one company |
+| 🗺️ **Sector heatmap** | All sectors side by side. Look for sectors where the economy is improving but shares haven't moved yet. |
+| 🔎 **Indicator explorer** | Look at any single number in detail, with its full history |
+| 🗄️ **Data & refresh** | Add your own numbers, see where the data comes from |
+| 📘 **How to read this** | What the colours mean and how signals are worked out |
 
-## Known limitations
+**Colours:** 🟢 good · 🟡 okay / mixed · 🔴 bad · 🚨 panic level · ⚠️ close to a panic level · ⚪ no data
 
-- Monthly WPI from the MoSPI API currently stops at April 2026 (shown with a "⚠ dated" flag).
-- CPI sub-groups other than food are only available up to December 2025 (old base year), so they are not shown.
-- Yahoo has no price history for the BSE Capital Goods index, so an equal-weight basket of 8 stocks stands in.
-- The RBI live rates (CRR, T-bill) build their history from your first refresh onward.
-- Sources can change formats; a failed source is reported on the Data page and the rest still load.
+## 5. Adding numbers yourself
 
-*Educational tool, not investment advice.*
+A few numbers have no free automatic source, so you type them in. It takes a minute each month.
+
+### Example A: GST for November (on the 🗄️ Data & refresh page)
+
+The government announces: *"GST collected in November was ₹1,95,000 crore"* (and last November was ₹1,82,000 crore).
+
+1. **What are you adding?** → choose **GST collection growth**
+2. **Which month?** → choose **Nov 2026**
+3. **The number** → type **195000** (no commas, no ₹)
+4. **Same month last year** → type **182000**
+5. Click **➕ Add**. The dashboard shows **+7.1%** growth on the Macro and Sector pages.
+
+Every item shows where to find the number and an example.
+
+### Example B: a bank's CASA ratio (on the 🏢 Companies page → ✍️ Industry KPIs tab)
+
+HDFC Bank's quarterly investor presentation says *"CASA ratio 38.5%"* and *"Capital adequacy 17.2%"*.
+
+1. Choose the sector **Banking & Financials**, then **HDFC Bank** and the quarter, e.g. **Q2 FY27 (Jul-Sep 2026)**
+2. Type **38.5** in the **CASA ratio** box and **17.2** in the **Capital adequacy (CRAR)** box.
+   Leave the other boxes empty.
+3. Click **💾 Save**. The numbers appear in the peer table and charts with a 🟢/🟡/🔴 signal.
+
+Some numbers are calculated for you. For example, in IT, type the **headcount** and **deal wins (TCV)**, and
+the dashboard works out **revenue per employee**, its growth (a check on AI productivity claims) and
+**book-to-bill**.
+
+**Made a mistake?** Enter the same month or quarter again with the right number: it replaces the old one.
+
+Your numbers are saved in `data/manual/`.
+
+## 6. Making it your own (optional)
+
+Both files below can be opened with any text editor (Notepad is fine). Save, then reload the browser page.
+
+- **`config/companies.yaml`** sets which companies are tracked. Each company has a `symbol`: the code in its
+  screener.in address (for `screener.in/company/TCS/` the symbol is `TCS`). After changing the list, click
+  **🏢 Refresh company data**.
+- **`config/catalog.yaml`** holds every indicator's explanation, its good/bad levels and its 🚨 panic levels.
+
+## 7. If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| `python` or `pip` is "not recognized" | Reinstall Python and tick **"Add Python to PATH"**, then open a new terminal. |
+| The page says "No data yet" | Click **🔄 Refresh macro data** in the sidebar and wait for it to finish. |
+| One source failed during refresh | The rest still load. Check the table on the **Data & refresh** page and try again later (websites sometimes change or are slow). |
+| A card says "You added 1 number… also needs Nov 2025" | Growth needs the same month last year. Add it with the **Same month last year** box. |
+| The browser didn't open | Go to **http://localhost:8501** yourself. |
+
+## Where the data comes from
+
+All free, public sources: **MoSPI** (GDP, inflation, factory output), **RBI** (policy rates), **FBIL**
+(government bond yields), **Yahoo Finance** (Nifty, Sensex, sector indices, rupee, oil, gold), **FRED** and
+the **World Bank** (trade, reserves, long-run data), and public company pages on **screener.in** (company
+results).
+
+<details>
+<summary>Technical notes (for developers)</summary>
+
+- Built with Python, Streamlit, pandas, Plotly and SQLite. Downloaded data is stored in `data/dashboard.db`
+  (not in git; it is rebuilt by refreshing). Bond-yield files are cached in `data/raw/`.
+- `app/` is the web interface (one file per page in `app/views/`). `macrodash/` is the data layer: one
+  fetcher per source in `macrodash/fetchers/`, plus `analytics.py` (signals and insights), `companies.py`
+  (company KPIs) and `charts.py`.
+- Command line refresh: `python -m macrodash.refresh` (macro), add `--companies` to include company data,
+  or `--companies-only`.
+- New data sources follow the pattern in `macrodash/fetchers/` and are registered in
+  `macrodash/fetchers/__init__.py`.
+- Known gaps: monthly WPI from the MoSPI API stops at April 2026 (flagged "⚠ dated"); Yahoo has no history
+  for the BSE Capital Goods index, so an equal-weight basket of 8 stocks stands in; RBI CRR and T-bill history
+  builds up from your first refresh.
+</details>
+
+---
+
+*Educational tool, not investment advice. Check important numbers at the source before acting on them.*
