@@ -1,0 +1,34 @@
+# RBI policy repo rate history (date the MPC decision took effect, rate in %).
+# Source: RBI monetary policy statements. Each dashboard refresh also adds today's live rate from rbi.org.in.
+# The Oct-2026 row is inferred from RBI's 4-Dec-2026 statement (5.50% -> 6.00%, tightening "since October 2026");
+# its exact day is approximate. Add new MPC decisions below as they happen (optional, the live snapshot covers it).
+series_id,date,value
+policy_repo_rate,2014-01-28,8.00
+policy_repo_rate,2015-01-15,7.75
+policy_repo_rate,2015-03-04,7.50
+policy_repo_rate,2015-06-02,7.25
+policy_repo_rate,2015-09-29,6.75
+policy_repo_rate,2016-04-05,6.50
+policy_repo_rate,2016-10-04,6.25
+policy_repo_rate,2017-08-02,6.00
+policy_repo_rate,2018-06-06,6.25
+policy_repo_rate,2018-08-01,6.50
+policy_repo_rate,2019-02-07,6.25
+policy_repo_rate,2019-04-04,6.00
+policy_repo_rate,2019-06-06,5.75
+policy_repo_rate,2019-08-07,5.40
+policy_repo_rate,2019-10-04,5.15
+policy_repo_rate,2020-03-27,4.40
+policy_repo_rate,2020-05-22,4.00
+policy_repo_rate,2022-05-04,4.40
+policy_repo_rate,2022-06-08,4.90
+policy_repo_rate,2022-08-05,5.40
+policy_repo_rate,2022-09-30,5.90
+policy_repo_rate,2022-12-07,6.25
+policy_repo_rate,2023-02-08,6.50
+policy_repo_rate,2025-02-07,6.25
+policy_repo_rate,2025-04-09,6.00
+policy_repo_rate,2025-06-06,5.50
+policy_repo_rate,2025-12-05,5.25
+policy_repo_rate,2026-10-01,5.50
+policy_repo_rate,2026-12-04,6.00

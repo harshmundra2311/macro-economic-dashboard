@@ -1,0 +1,406 @@
+# =====================================================================================
+# COMPANIES - the 10 largest listed companies per sector, and the KPIs / KRIs we track.
+#
+# symbol  = the code used on screener.in (usually the NSE symbol). Edit the lists freely.
+# skip    = optional list of KPI ids to leave out for a company (e.g. when a lending arm distorts debt),
+# note    = optional caveat shown on the Companies page.
+# manual KPIs with calc: are worked out by the dashboard from other numbers (no box to fill in).
+# KPI     = Key Performance Indicator: how well the business is doing.
+# KRI     = Key Risk Indicator: an early warning that something could go wrong.
+#
+# Automatic KPIs come from each company's public page on screener.in (quarterly results,
+# P&L, balance sheet, cash flow, shareholding). Industry-specific KPIs that are not
+# published there (CASA, CRAR, sales volumes, order book, ...) are typed in by you on the
+# Companies page; they are listed under manual_kpis.
+#
+# Thresholds: good_above / bad_below (higher is better) or good_below / bad_above (lower is
+# better). panic_above / panic_below = risk alarm (shown with 🚨).
+# =====================================================================================
+
+sectors:
+  banking:
+    type: bank
+    companies:
+      - {symbol: HDFCBANK, name: "HDFC Bank"}
+      - {symbol: ICICIBANK, name: "ICICI Bank"}
+      - {symbol: SBIN, name: "State Bank of India"}
+      - {symbol: KOTAKBANK, name: "Kotak Mahindra Bank"}
+      - {symbol: AXISBANK, name: "Axis Bank"}
+      - {symbol: BANKBARODA, name: "Bank of Baroda"}
+      - {symbol: PNB, name: "Punjab National Bank"}
+      - {symbol: CANBK, name: "Canara Bank"}
+      - {symbol: UNIONBANK, name: "Union Bank of India"}
+      - {symbol: INDUSINDBK, name: "IndusInd Bank"}
+  capgoods:
+    type: general
+    companies:
+      - {symbol: LT, name: "Larsen & Toubro"}
+      - {symbol: HAL, name: "Hindustan Aeronautics"}
+      - {symbol: BEL, name: "Bharat Electronics"}
+      - {symbol: SIEMENS, name: "Siemens"}
+      - {symbol: ABB, name: "ABB India"}
+      - {symbol: CGPOWER, name: "CG Power"}
+      - {symbol: BHEL, name: "BHEL"}
+      - {symbol: CUMMINSIND, name: "Cummins India"}
+      - {symbol: POWERINDIA, name: "Hitachi Energy India"}
+      - {symbol: THERMAX, name: "Thermax"}
+  fmcg:
+    type: general
+    companies:
+      - {symbol: HINDUNILVR, name: "Hindustan Unilever"}
+      - {symbol: ITC, name: "ITC"}
+      - {symbol: NESTLEIND, name: "Nestle India"}
+      - {symbol: VBL, name: "Varun Beverages"}
+      - {symbol: BRITANNIA, name: "Britannia"}
+      - {symbol: TATACONSUM, name: "Tata Consumer"}
+      - {symbol: GODREJCP, name: "Godrej Consumer"}
+      - {symbol: DABUR, name: "Dabur"}
+      - {symbol: MARICO, name: "Marico"}
+      - {symbol: COLPAL, name: "Colgate-Palmolive"}
+  retail:
+    type: general
+    companies:
+      - {symbol: TITAN, name: "Titan"}
+      - {symbol: TRENT, name: "Trent"}
+      - {symbol: DMART, name: "Avenue Supermarts (DMart)"}
+      - {symbol: ETERNAL, name: "Eternal (Zomato)"}
+      - {symbol: INDHOTEL, name: "Indian Hotels"}
+      - {symbol: NYKAA, name: "Nykaa (FSN E-Commerce)"}
+      - {symbol: KALYANKJIL, name: "Kalyan Jewellers"}
+      - {symbol: JUBLFOOD, name: "Jubilant FoodWorks"}
+      - {symbol: PAGEIND, name: "Page Industries"}
+      - {symbol: BATAINDIA, name: "Bata India"}
+  auto:
+    type: general
+    companies:
+      - {symbol: MARUTI, name: "Maruti Suzuki"}
+      - {symbol: M&M, name: "Mahindra & Mahindra", skip: [debt_equity, interest_cover, cash_conversion], note: "Consolidated figures include its vehicle-finance arm, whose loans inflate debt and absorb cash. Debt and cash KRIs are skipped; check the standalone numbers."}
+      - {symbol: BAJAJ-AUTO, name: "Bajaj Auto", skip: [debt_equity, interest_cover, cash_conversion], note: "Consolidated figures include its vehicle-finance arm, whose loans inflate debt and absorb cash. Debt and cash KRIs are skipped; check the standalone numbers."}
+      - {symbol: TMPV, name: "Tata Motors Passenger Vehicles"}
+      - {symbol: EICHERMOT, name: "Eicher Motors"}
+      - {symbol: TVSMOTOR, name: "TVS Motor", skip: [debt_equity, interest_cover, cash_conversion], note: "Consolidated figures include its vehicle-finance arm, whose loans inflate debt and absorb cash. Debt and cash KRIs are skipped; check the standalone numbers."}
+      - {symbol: HYUNDAI, name: "Hyundai Motor India"}
+      - {symbol: HEROMOTOCO, name: "Hero MotoCorp"}
+      - {symbol: ASHOKLEY, name: "Ashok Leyland", skip: [debt_equity, interest_cover, cash_conversion], note: "Consolidated figures include its vehicle-finance arm, whose loans inflate debt and absorb cash. Debt and cash KRIs are skipped; check the standalone numbers."}
+      - {symbol: BOSCHLTD, name: "Bosch"}
+  realestate:
+    type: general
+    companies:
+      - {symbol: ULTRACEMCO, name: "UltraTech Cement"}
+      - {symbol: AMBUJACEM, name: "Ambuja Cements"}
+      - {symbol: SHREECEM, name: "Shree Cement"}
+      - {symbol: DALBHARAT, name: "Dalmia Bharat"}
+      - {symbol: ACC, name: "ACC"}
+      - {symbol: DLF, name: "DLF"}
+      - {symbol: LODHA, name: "Lodha (Macrotech)"}
+      - {symbol: GODREJPROP, name: "Godrej Properties"}
+      - {symbol: OBEROIRLTY, name: "Oberoi Realty"}
+      - {symbol: PRESTIGE, name: "Prestige Estates"}
+  it:
+    type: general
+    companies:
+      - {symbol: TCS, name: "TCS"}
+      - {symbol: INFY, name: "Infosys"}
+      - {symbol: HCLTECH, name: "HCL Technologies"}
+      - {symbol: WIPRO, name: "Wipro"}
+      - {symbol: TECHM, name: "Tech Mahindra"}
+      - {symbol: LTM, name: "LTM (LTIMindtree)"}
+      - {symbol: PERSISTENT, name: "Persistent Systems"}
+      - {symbol: COFORGE, name: "Coforge"}
+      - {symbol: MPHASIS, name: "Mphasis"}
+      - {symbol: OFSS, name: "Oracle Financial Services"}
+  pharma:
+    type: general
+    companies:
+      - {symbol: SUNPHARMA, name: "Sun Pharma"}
+      - {symbol: DIVISLAB, name: "Divi's Labs"}
+      - {symbol: CIPLA, name: "Cipla"}
+      - {symbol: DRREDDY, name: "Dr. Reddy's"}
+      - {symbol: TORNTPHARM, name: "Torrent Pharma"}
+      - {symbol: APOLLOHOSP, name: "Apollo Hospitals"}
+      - {symbol: MANKIND, name: "Mankind Pharma"}
+      - {symbol: LUPIN, name: "Lupin"}
+      - {symbol: ZYDUSLIFE, name: "Zydus Lifesciences"}
+      - {symbol: AUROPHARMA, name: "Aurobindo Pharma"}
+  metals:
+    type: general
+    companies:
+      - {symbol: COALINDIA, name: "Coal India"}
+      - {symbol: JSWSTEEL, name: "JSW Steel"}
+      - {symbol: TATASTEEL, name: "Tata Steel"}
+      - {symbol: HINDZINC, name: "Hindustan Zinc"}
+      - {symbol: HINDALCO, name: "Hindalco"}
+      - {symbol: VEDL, name: "Vedanta"}
+      - {symbol: JINDALSTEL, name: "Jindal Steel"}
+      - {symbol: NMDC, name: "NMDC"}
+      - {symbol: SAIL, name: "SAIL"}
+      - {symbol: NATIONALUM, name: "NALCO"}
+  energy:
+    type: general
+    companies:
+      - {symbol: RELIANCE, name: "Reliance Industries"}
+      - {symbol: NTPC, name: "NTPC"}
+      - {symbol: ONGC, name: "ONGC"}
+      - {symbol: POWERGRID, name: "Power Grid"}
+      - {symbol: ADANIPOWER, name: "Adani Power"}
+      - {symbol: IOC, name: "Indian Oil"}
+      - {symbol: BPCL, name: "BPCL"}
+      - {symbol: TATAPOWER, name: "Tata Power"}
+      - {symbol: GAIL, name: "GAIL"}
+      - {symbol: HINDPETRO, name: "HPCL"}
+
+# -------------------------------------------------------------------------------------
+# Automatic KPIs / KRIs (calculated from screener.in data). Which list applies depends
+# on the sector type: 'general' companies or 'bank'.
+# -------------------------------------------------------------------------------------
+auto_kpis:
+  general:
+    - id: rev_growth_q
+      name: "Sales growth (latest quarter)"
+      unit: "%"
+      type: KPI
+      good_above: 12
+      bad_below: 0
+      panic_below: -15
+      what: "How much more the company sold in the latest quarter than in the same quarter last year."
+      why: "Sales growth is the starting point of profit growth. Steady double-digit growth is what investors pay up for."
+      panic_text: "Sales are falling sharply. Demand for its products has dropped or it is losing customers."
+    - id: profit_growth_q
+      name: "Profit growth (latest quarter)"
+      unit: "%"
+      type: KPI
+      good_above: 15
+      bad_below: 0
+      panic_below: -30
+      what: "How much more net profit the company made in the latest quarter than a year ago."
+      why: "Share prices follow profits over time."
+      panic_text: "Profits have collapsed. Check whether it is a one-off (tax, write-off) or a real business problem."
+    - id: opm_q
+      name: "Operating margin (latest quarter)"
+      unit: "%"
+      type: KPI
+      what: "Out of every ₹100 of sales, how much is left after paying for raw materials, staff and running costs (before interest, depreciation and tax)."
+      why: "Shows pricing power and efficiency. Compare with peers in the same sector, since normal margins differ a lot by industry."
+    - id: opm_change
+      name: "Margin change vs last year"
+      unit: "pp"
+      type: KRI
+      good_above: 1
+      bad_below: -2
+      panic_below: -5
+      what: "How much the operating margin has moved compared with the same quarter last year."
+      why: "A falling margin is an early warning: costs are rising faster than the company can raise prices."
+      panic_text: "Margins dropped more than 5 points in a year. Costs are out of control or the company is cutting prices to keep sales."
+    - id: roe
+      name: "Return on equity (ROE)"
+      unit: "%"
+      type: KPI
+      good_above: 15
+      bad_below: 10
+      what: "Profit made for every ₹100 of shareholders' money in the business."
+      why: "Companies with high ROE grow without needing much new money, which builds shareholder wealth."
+    - id: roce
+      name: "Return on capital (ROCE)"
+      unit: "%"
+      type: KPI
+      good_above: 15
+      bad_below: 10
+      what: "Operating profit for every ₹100 of all money used in the business (shareholders' plus borrowed)."
+      why: "Shows how well the company uses all its capital. Should be well above its cost of borrowing (about 9-10%)."
+    - id: debt_equity
+      name: "Debt to equity"
+      unit: "x"
+      type: KRI
+      good_below: 0.5
+      bad_above: 1.5
+      panic_above: 2.5
+      what: "How much the company has borrowed for every ₹1 of shareholders' money."
+      why: "High debt makes a company fragile. If profits fall or rates rise, interest payments can become a burden."
+      panic_text: "The company has borrowed 2.5 times its own capital. A downturn or a rate rise could put it under serious stress."
+    - id: interest_cover
+      name: "Interest coverage"
+      unit: "x"
+      type: KRI
+      good_above: 5
+      bad_below: 2
+      panic_below: 1.5
+      what: "How many times profit before interest and tax can pay the yearly interest bill."
+      why: "Below 2 means most profit goes to lenders; below 1.5 a bad year could mean missing payments."
+      panic_text: "Profits barely cover interest payments. Any slowdown could lead to default risk."
+    - id: cash_conversion
+      name: "Cash conversion (cash from operations / profit)"
+      unit: "x"
+      type: KRI
+      good_above: 0.8
+      bad_below: 0.5
+      panic_below: 0.2
+      what: "How much real cash the business generated for every ₹1 of reported profit (last full year)."
+      why: "Profit on paper is not the same as cash. Low cash conversion can mean customers aren't paying or stock is piling up."
+      panic_text: "Almost none of the reported profit turned into cash. Check for unpaid bills from customers, inventory build-up or accounting issues."
+    - id: promoter_change
+      name: "Promoter holding change (1 year)"
+      unit: "pp"
+      type: KRI
+      bad_below: -2
+      panic_below: -5
+      what: "How much the founders' / parent company's shareholding changed over the last year."
+      why: "Promoters selling a lot of shares can signal they see limited upside (or need cash)."
+      panic_text: "Promoters sold more than 5 percentage points of the company in a year. Find out why."
+    - id: pe
+      name: "P/E ratio"
+      unit: "x"
+      type: Valuation
+      what: "Share price divided by yearly profit per share: how many years of today's profit you pay for the share."
+      why: "Higher P/E means the market expects faster growth. Compare with peers and with the company's own history."
+    - id: rev_cagr_5y
+      name: "Sales growth per year (5 years)"
+      unit: "%"
+      type: KPI
+      good_above: 12
+      bad_below: 5
+      what: "Average yearly sales growth over the last 5 full years."
+      why: "Shows whether the company is a consistent grower, not just one good quarter."
+  bank:
+    - id: rev_growth_q
+      name: "Interest income growth (latest quarter)"
+      unit: "%"
+      type: KPI
+      good_above: 12
+      bad_below: 3
+      panic_below: -5
+      what: "How much more the bank earned from loans and investments than a year ago."
+      why: "Mostly driven by loan growth and loan rates."
+      panic_text: "The bank's income is shrinking, a sign its loan book is shrinking or rates are collapsing."
+    - id: profit_growth_q
+      name: "Profit growth (latest quarter)"
+      unit: "%"
+      type: KPI
+      good_above: 15
+      bad_below: 0
+      panic_below: -30
+      what: "How much more net profit the bank made than a year ago."
+      why: "Share prices follow profits over time."
+      panic_text: "Profits have collapsed, usually because of big provisions for bad loans."
+    - id: gnpa
+      name: "Gross NPA (bad loans)"
+      unit: "%"
+      type: KRI
+      good_below: 2
+      bad_above: 4
+      panic_above: 6
+      what: "Loans that have stopped being repaid, as % of all loans."
+      why: "The single most important risk number for a bank. Bad loans eat profits and capital."
+      panic_text: "More than 6% of loans have gone bad. Expect large provisions, weak profits and possibly a need for fresh capital."
+    - id: nnpa
+      name: "Net NPA (bad loans after provisions)"
+      unit: "%"
+      type: KRI
+      good_below: 0.5
+      bad_above: 1.5
+      panic_above: 3
+      what: "Bad loans minus the money already set aside to cover them, as % of loans."
+      why: "Shows the loss risk still sitting on the books."
+      panic_text: "A large amount of unprovided bad loans. Future profits will have to absorb these losses."
+    - id: gnpa_change
+      name: "Change in bad loans (1 year)"
+      unit: "pp"
+      type: KRI
+      good_below: -0.2
+      bad_above: 0.3
+      panic_above: 1
+      what: "How much the Gross NPA ratio moved compared with a year ago."
+      why: "Direction matters most. Rising bad loans are the first sign of trouble."
+      panic_text: "Bad loans jumped by more than 1 point in a year. An asset-quality problem is building."
+    - id: roe
+      name: "Return on equity (ROE)"
+      unit: "%"
+      type: KPI
+      good_above: 15
+      bad_below: 10
+      what: "Profit made for every ₹100 of shareholders' money."
+      why: "Good banks earn 15%+ consistently. Below 10% means the bank barely earns its cost of capital."
+    - id: roa
+      name: "Return on assets (ROA)"
+      unit: "%"
+      type: KPI
+      good_above: 1.5
+      bad_below: 0.8
+      what: "Profit for every ₹100 of the bank's total assets (mostly loans)."
+      why: "The cleanest measure of bank profitability. 1%+ is good, 1.5%+ is excellent."
+    - id: deposit_growth
+      name: "Deposit growth (yearly)"
+      unit: "%"
+      type: KPI
+      good_above: 12
+      bad_below: 7
+      what: "How much deposits grew in the last full year."
+      why: "Deposits are a bank's raw material. Strong deposit growth means cheap funding for future loans."
+    - id: pb
+      name: "Price to book (P/B)"
+      unit: "x"
+      type: Valuation
+      what: "Share price divided by book value (shareholders' money) per share."
+      why: "Banks are valued on book value. High-quality private banks trade at 2-4x; weaker banks at 1x or less."
+    - id: promoter_change
+      name: "Promoter holding change (1 year)"
+      unit: "pp"
+      type: KRI
+      bad_below: -2
+      panic_below: -5
+      what: "How much the promoter / government shareholding changed in a year."
+      why: "Big promoter selling can signal limited upside or a need for cash."
+      panic_text: "Promoters sold more than 5 points of their holding in a year."
+
+# -------------------------------------------------------------------------------------
+# Manual KPIs per sector (from quarterly investor presentations). Enter them on the
+# Companies page. Units are shown in the editor.
+# -------------------------------------------------------------------------------------
+manual_kpis:
+  banking:
+    - {id: casa, name: "CASA ratio", unit: "%", type: KPI, good_above: 40, bad_below: 30, example: "The bank's presentation says 'CASA ratio 38.5%' → type 38.5", what: "Share of deposits in low-cost current and savings accounts.", why: "Higher CASA means cheaper money for the bank, so wider margins."}
+    - {id: crar, name: "Capital adequacy (CRAR)", unit: "%", type: KRI, good_above: 16, bad_below: 13, panic_below: 11.5, panic_text: "Capital is close to RBI's minimum. The bank may need to raise money (diluting shareholders) or slow lending.", example: "The presentation says 'Capital adequacy ratio (CRAR) 17.2%' → type 17.2", what: "Bank capital as % of risk-weighted loans. RBI's minimum is about 11.5% including buffers.", why: "Capital absorbs losses. Thin capital limits growth and raises risk."}
+    - {id: nim, name: "Net interest margin (NIM)", unit: "%", type: KPI, good_above: 3.5, bad_below: 2.8, example: "The presentation says 'NIM 3.45%' → type 3.45", what: "Interest earned minus interest paid, as % of interest-earning assets.", why: "The core profitability of lending."}
+    - {id: pcr, name: "Provision coverage (PCR)", unit: "%", type: KRI, good_above: 70, bad_below: 55, example: "The presentation says 'Provision coverage ratio 75%' → type 75", what: "Share of bad loans already covered by money set aside.", why: "High coverage means fewer future losses to absorb."}
+    - {id: credit_cost, name: "Credit cost", unit: "%", type: KRI, good_below: 0.7, bad_above: 1.5, panic_above: 2.5, panic_text: "Loan losses are eating a large chunk of income.", example: "The presentation says 'Credit cost 0.6% (annualised)' → type 0.6", what: "Provisions for bad loans as % of average loans.", why: "Shows how much lending losses cost the bank each year."}
+    - {id: advances_growth, name: "Loan growth", unit: "%", type: KPI, good_above: 14, bad_below: 8, example: "The presentation says 'Advances grew 14% YoY' → type 14", what: "Growth in the bank's loans vs a year ago.", why: "Loan growth drives a bank's income growth."}
+  capgoods:
+    - {id: order_book, name: "Order book", unit: "₹ cr", type: KPI, example: "L&T says 'Order book ₹6,20,000 crore' → type 620000", what: "Value of orders won but not yet delivered.", why: "Future revenue already in hand."}
+    - {id: book_to_bill, name: "Order book / yearly sales", unit: "x", type: KPI, good_above: 3, bad_below: 1.5, example: "Order book ₹6,20,000 cr and yearly sales ₹2,50,000 cr: 620000 ÷ 250000 = 2.5 → type 2.5", what: "How many years of sales the order book covers.", why: "Above 3 years gives strong revenue visibility."}
+    - {id: order_inflow_growth, name: "Order inflow growth", unit: "%", type: KPI, good_above: 15, bad_below: 0, example: "The presentation says 'Order inflow up 18% YoY' → type 18 (type -5 if it fell 5%)", what: "Growth in new orders won vs a year ago.", why: "New orders today are revenue tomorrow."}
+  fmcg:
+    - {id: volume_growth, name: "Volume growth", unit: "%", type: KPI, good_above: 6, bad_below: 0, example: "HUL says 'Underlying volume growth 4%' → type 4", what: "Growth in the quantity sold (not value).", why: "Shows real demand, separate from price increases."}
+    - {id: gross_margin, name: "Gross margin", unit: "%", type: KPI, example: "The presentation says 'Gross margin 51.2%' → type 51.2", what: "Sales minus raw material cost, as % of sales.", why: "Shows how raw material prices affect profitability."}
+    - {id: rural_growth, name: "Rural growth vs urban", unit: "pp", type: KPI, example: "Rural grew 8% and urban 5%: 8 − 5 = 3 → type 3", what: "Rural sales growth minus urban sales growth.", why: "Shows where demand is coming from."}
+  retail:
+    - {id: sssg, name: "Same-store sales growth", unit: "%", type: KPI, good_above: 8, bad_below: 0, example: "Trent says 'Like-for-like growth 9%' → type 9", what: "Sales growth in stores open for over a year.", why: "Separates real demand from growth that comes only from opening new stores."}
+    - {id: store_count, name: "Store count", unit: "stores", type: KPI, example: "DMart says 'Total stores 430' → type 430", what: "Number of stores at the end of the quarter.", why: "Shows expansion pace."}
+    - {id: revenue_per_sqft, name: "Revenue per sq ft (yearly)", unit: "₹", type: KPI, example: "DMart says 'Revenue per sq ft ₹32,000' → type 32000", what: "Yearly sales per square foot of store space.", why: "Shows how productive the stores are."}
+  auto:
+    - {id: volume_growth, name: "Volume growth", unit: "%", type: KPI, good_above: 8, bad_below: 0, example: "Maruti's monthly sales release says 'Domestic sales up 6% YoY' → type 6", what: "Growth in vehicles sold vs a year ago.", why: "The core demand number for an automaker."}
+    - {id: market_share, name: "Market share", unit: "%", type: KPI, example: "M&M says 'SUV market share 22.5%' → type 22.5", what: "The company's share of its segment's sales in India.", why: "Rising share means it is winning against competitors."}
+    - {id: ev_share, name: "EV share of sales", unit: "%", type: KPI, example: "Tata Motors says 'EVs were 12% of sales' → type 12", what: "Electric vehicles as % of the company's sales.", why: "Shows readiness for the shift to electric."}
+  realestate:
+    - {id: presales, name: "Pre-sales / bookings", unit: "₹ cr", type: KPI, example: "DLF says 'New sales bookings ₹5,500 crore this quarter' → type 5500", what: "Value of homes sold (booked) in the quarter.", why: "The best leading indicator of a developer's future revenue."}
+    - {id: capacity_utilisation, name: "Capacity utilisation (cement)", unit: "%", type: KPI, good_above: 75, bad_below: 60, example: "UltraTech says 'Capacity utilisation 78%' → type 78", what: "Cement produced as % of total capacity.", why: "High utilisation lets companies raise prices and plan expansion."}
+    - {id: ebitda_per_tonne, name: "EBITDA per tonne (cement)", unit: "₹", type: KPI, good_above: 1000, bad_below: 700, example: "The presentation says 'EBITDA ₹1,050 per tonne' → type 1050", what: "Operating profit per tonne of cement sold.", why: "The standard profitability measure for cement companies."}
+  it:
+    - {id: cc_growth, name: "Constant-currency revenue growth", unit: "%", type: KPI, good_above: 8, bad_below: 2, example: "Infosys says 'Revenue grew 3.5% YoY in constant currency' → type 3.5", what: "Revenue growth without the effect of currency moves.", why: "Shows real demand from clients."}
+    - {id: tcv, name: "Deal wins (TCV)", unit: "$ bn", type: KPI, example: "TCS says 'Deal wins TCV $9.4 billion' → type 9.4", what: "Total contract value of new deals signed in the quarter. Also used to calculate book-to-bill.", why: "Future revenue pipeline."}
+    - {id: headcount, name: "Employees (headcount)", unit: "employees", type: KPI, example: "Infosys says 'Total employees 3,23,500' → type 323500", what: "Number of employees at the end of the quarter. Used to calculate revenue per employee.", why: "Shows hiring trends. Revenue rising while headcount stays flat means each employee is producing more."}
+    - {id: ai_productivity, name: "AI productivity gain (stated by management)", unit: "%", type: KPI, example: "Management says 'AI tools are giving 20% productivity gains in coding' → type 20", what: "The productivity improvement the company says it gets from AI, as stated in results commentary or the presentation.", why: "Shows how far the company has got with AI. It's self-reported, so check it against the calculated revenue per employee growth."}
+    - {id: rev_per_employee, calc: rev_per_employee, name: "Revenue per employee (calculated)", unit: "₹ lakh", type: KPI, needs: "Enter Employees (headcount) for the quarter", what: "Yearly revenue earned per employee: that quarter's revenue × 4 ÷ headcount, in ₹ lakh.", why: "The clearest measure of how productive the workforce is. Compare with peers: higher means more value per person (more automation, pricier work)."}
+    - {id: rpe_growth, calc: rpe_growth, name: "Revenue per employee growth (AI productivity proxy)", unit: "%", type: KPI, good_above: 5, bad_below: 0, needs: "Enter headcount for this quarter and the same quarter last year", what: "How much revenue per employee grew vs the same quarter last year (calculated).", why: "If AI is really making staff more productive, revenue per employee rises. This is the real-world check on management's AI claims."}
+    - {id: book_to_bill, calc: book_to_bill, name: "Book-to-bill (calculated)", unit: "x", type: KPI, needs: "Enter Deal wins (TCV) for the quarter", what: "New deals won (TCV, converted to ₹ at that quarter's USD/INR rate) ÷ revenue billed in the same quarter.", why: "Above 1 means the company is winning work faster than it is billing it, so future revenue should grow. Companies count TCV differently (Infosys reports only large deals, TCS all deals), so compare each company with its own past quarters: a falling trend is the warning sign."}
+    - {id: attrition, name: "Attrition", unit: "%", type: KRI, good_below: 13, bad_above: 20, panic_above: 25, panic_text: "Staff are leaving very fast, which raises costs and threatens project delivery.", example: "The presentation says 'Attrition (LTM) 13.5%' → type 13.5", what: "Share of employees leaving per year.", why: "High attrition raises hiring and salary costs."}
+  pharma:
+    - {id: us_share, name: "US revenue share", unit: "%", type: KPI, example: "Sun Pharma's US sales are ₹4,000 cr out of ₹13,000 cr total: 4000 ÷ 13000 × 100 = 30.8 → type 30.8", what: "Share of revenue from the US market.", why: "Shows exposure to US pricing and FDA risk."}
+    - {id: rnd_share, name: "R&D spend (% of sales)", unit: "%", type: KPI, example: "The presentation says 'R&D 7.5% of sales' → type 7.5", what: "Research spending as % of sales.", why: "Investment in future products."}
+    - {id: fda_observations, name: "Open US FDA warning letters / OAI", unit: "count", type: KRI, good_below: 0.5, bad_above: 0.5, panic_above: 1.5, panic_text: "Multiple plants under US FDA action. US sales from those plants can be blocked.", example: "One plant has an open US FDA warning letter → type 1 (type 0 if none)", what: "Number of plants with unresolved serious US FDA actions.", why: "FDA problems can stop exports from a plant for years."}
+  metals:
+    - {id: sales_volume_growth, name: "Sales volume growth", unit: "%", type: KPI, good_above: 8, bad_below: 0, example: "Tata Steel India deliveries rose 7% YoY → type 7", what: "Growth in tonnes sold vs a year ago.", why: "Shows demand and capacity additions."}
+    - {id: ebitda_per_tonne, name: "EBITDA per tonne", unit: "₹", type: KPI, example: "JSW Steel says 'EBITDA ₹9,500 per tonne' → type 9500", what: "Operating profit per tonne sold.", why: "The standard profitability measure for metal companies."}
+    - {id: net_debt_ebitda, name: "Net debt / EBITDA", unit: "x", type: KRI, good_below: 1.5, bad_above: 3, panic_above: 4, panic_text: "Debt is very high relative to profits, which is dangerous in a downturn for a cyclical business.", example: "The presentation says 'Net debt to EBITDA 2.8x' → type 2.8", what: "Debt minus cash, divided by yearly operating profit.", why: "Shows how many years of profit it would take to repay debt."}
+  energy:
+    - {id: grm, name: "Gross refining margin (GRM)", unit: "$/bbl", type: KPI, good_above: 8, bad_below: 4, example: "Reliance says 'GRM $10.5 per barrel' → type 10.5", what: "Profit per barrel of crude refined.", why: "The main profit driver for refiners."}
+    - {id: plf, name: "Plant load factor (PLF)", unit: "%", type: KPI, good_above: 75, bad_below: 60, example: "NTPC says 'Coal plant PLF 76%' → type 76", what: "Power actually generated as % of what plants could generate.", why: "Higher PLF means better use of power plants."}
+    - {id: capacity_added, name: "Capacity added (MW, yearly)", unit: "MW", type: KPI, example: "NTPC added 3,500 MW in the year → type 3500", what: "New power capacity commissioned in the year.", why: "Future growth driver for power companies."}

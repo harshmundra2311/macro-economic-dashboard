@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f9f9f9"
+textColor = "#191919"
+
+[server]
+headless = false
+address = "localhost"     # only reachable from this computer
+
+[browser]
+gatherUsageStats = false  # no telemetry leaves this machine

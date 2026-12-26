@@ -1,0 +1,1714 @@
+# =====================================================================================
+# INDICATOR CATALOG - the brain of the dashboard.
+# Every chart, signal, panic alert and explanation comes from this file. Edit freely.
+# Tip: keep text inside "double quotes" (a colon followed by a space breaks unquoted text).
+#
+# Indicator fields
+#   series      : id of the data series in the local database (see macrodash/fetchers/)
+#   kind        : growth (% change vs a year ago) | rate (%) | level (a number) | price | snapshot
+#   transform   : yoy -> the stored series is a level; the dashboard shows its % change vs a year ago
+#   freq        : D daily | M monthly | Q quarterly | A annual
+#   good        : up | down | neutral  (which direction is good for the economy and for stocks)
+#   good_above / bad_below / good_below / bad_above : levels used for the green/red signal
+#   panic       : danger levels, e.g. [{above: 7.5, text: "what goes wrong"}]
+#   panic_on    : value (default) | change_1y (% change over a year) | drawdown (% fall from 1-year high)
+#   ref_lines   : horizontal reference lines on the chart; band: shaded range [lo, hi]
+#   sectors     : sector pages the indicator appears on.  section: group on the Macro page
+#   manual      : true -> no free automatic source; type values in on the Data & refresh page
+# =====================================================================================
+
+sectors:
+  banking:
+    name: "Banking & Financials"
+    short: "Banks"
+    index: mkt_nifty_bank
+    other_indices: [mkt_nifty_fin_services, mkt_nifty_psu_bank]
+    summary: "Banks take deposits and lend that money at a higher rate. They make more money when loans grow fast, when the gap between loan and deposit rates (margin) is wide, and when few borrowers fail to repay."
+    drivers:
+      - "Loan growth. Usually grows with the economy. 12-16% a year is healthy in India."
+      - "Margin (NIM). The gap between what banks earn on loans and pay on deposits. Rate cuts squeeze it for a while, rate hikes widen it."
+      - "Bad loans (NPAs). Loans that stop being repaid. Rising bad loans eat profits. Falling bad loans make bank stocks re-rate up."
+      - "Deposits. If deposits grow slower than loans, banks must pay more to attract money."
+    watch:
+      - "Loans growing much faster than deposits means margins will get squeezed."
+      - "Fast growth in unsecured loans (personal loans, credit cards) often turns into bad loans 1-2 years later."
+      - "Bank stocks usually do well early in an economic recovery and when bad loans are falling."
+
+  capgoods:
+    name: "Capital Goods & Infrastructure"
+    short: "Capital goods"
+    index: mkt_capgoods_basket
+    other_indices: [mkt_nifty_infra]
+    summary: "Companies that make machines, power equipment, defence and railway equipment, or build infrastructure. They do well when the government and companies invest in new factories, roads and power lines. Orders won today turn into revenue over 1-3 years."
+    drivers:
+      - "Government spending on infrastructure. The main driver since 2021."
+      - "Private company investment. Starts when factories run near full capacity (about 75%+)."
+      - "Interest rates. Lower rates make new projects cheaper to fund."
+    watch:
+      - "Capital goods production growing above 8% for several months means an investment boom is spreading."
+      - "Order books (orders in hand) growing faster than revenue is a good sign."
+      - "These stocks often look expensive (high P/E) in good times. Orders must keep growing to justify that."
+
+  fmcg:
+    name: "FMCG (Consumer Staples)"
+    short: "FMCG"
+    index: mkt_nifty_fmcg
+    other_indices: []
+    summary: "Companies selling daily-use products like soap, biscuits, tea and toothpaste. People buy these in good and bad times, so the business is steady. These stocks are 'defensive': they usually hold up better when the economy slows."
+    drivers:
+      - "How much people buy (volume). Depends on village incomes (rains, crop prices) and city spending."
+      - "Raw material costs (palm oil, milk, wheat, packaging). Lower costs mean higher profit margins."
+      - "Price increases. Help revenue but can reduce how much people buy."
+    watch:
+      - "Falling raw material prices with steady selling prices means margins will improve."
+      - "A good monsoon plus low food inflation usually brings a rural recovery."
+      - "These stocks are usually expensive (40-60x P/E). Any disappointment hits the share price hard."
+
+  retail:
+    name: "Retail & Consumer Discretionary"
+    short: "Retail"
+    index: mkt_nifty_consumption
+    other_indices: []
+    summary: "Clothes, jewellery, restaurants, electronics, travel and hotels. These are things people can postpone, so this sector swings more with jobs, salaries, loan rates and mood than FMCG does."
+    drivers:
+      - "City incomes and jobs (IT and services hiring matter a lot)."
+      - "Easy credit (credit cards, personal loans, EMI schemes)."
+      - "Interest rates and income tax changes, which decide how much money people have left to spend."
+    watch:
+      - "Consumer durables production and household spending rising together is a good sign."
+      - "Rate cuts and tax relief usually help after 6-9 months."
+      - "Same-store sales growth (sales in old stores) is the key company number to check."
+
+  auto:
+    name: "Automobiles"
+    short: "Auto"
+    index: mkt_nifty_auto
+    other_indices: []
+    summary: "Cars (city and better-off buyers), two-wheelers (mass market and villages), tractors (farmers) and trucks (goods transport and construction). Each tells you about a different part of the economy."
+    drivers:
+      - "Sales volumes. Depend on incomes, loan rates (most vehicles are bought on EMI) and fuel prices."
+      - "Margins. Depend on steel, aluminium and rubber prices and on discounts."
+      - "Rules and the shift to electric vehicles; exports for some companies."
+    watch:
+      - "Factory dispatches growing faster than showroom sales means stock is piling up at dealers. Discounts usually follow."
+      - "Tractor and two-wheeler sales rising means villages are recovering. Truck sales rising means goods movement and construction are strong."
+      - "Falling metal prices with steady sales is the best case for auto margins."
+
+  realestate:
+    name: "Cement & Real Estate"
+    short: "Cement & RE"
+    index: mkt_nifty_realty
+    other_indices: []
+    summary: "Home demand depends on how affordable homes are (home-loan rates and salaries). Cement demand follows construction of homes and government infrastructure like roads and railways."
+    drivers:
+      - "Home-loan rates. A 1% cut makes EMIs noticeably cheaper and lifts demand."
+      - "Government infrastructure spending drives cement volumes."
+      - "Cement prices and fuel costs (coal, pet coke)."
+    watch:
+      - "Construction growth and cement production rising together."
+      - "Real-estate stocks have usually done well when RBI is cutting rates."
+      - "Unsold homes falling is a strong positive."
+
+  it:
+    name: "IT Services"
+    short: "IT"
+    index: mkt_nifty_it
+    other_indices: []
+    summary: "Indian IT companies sell software and tech services mostly to US (about 60%) and European companies. They earn in dollars but pay salaries in rupees, so a weaker rupee raises their profits."
+    drivers:
+      - "How much US and European companies spend on technology."
+      - "The rupee. Every 1% fall in the rupee adds about 0.2-0.3% to profit margins."
+      - "New deal wins, staff leaving (attrition) and salary increases."
+    watch:
+      - "High US interest rates usually make clients cut spending."
+      - "A slowly weakening rupee helps; a strengthening rupee hurts."
+      - "IT depends mostly on the global economy, not India's."
+
+  pharma:
+    name: "Pharma & Healthcare"
+    short: "Pharma"
+    index: mkt_nifty_pharma
+    other_indices: []
+    summary: "Drug makers selling cheap generic medicines in the US, branded medicines in India, plus hospitals. People need medicine in any economy, so this is a defensive sector."
+    drivers:
+      - "US generic drug prices and US FDA inspections of factories."
+      - "The rupee (exporters gain when the rupee is weak)."
+      - "Indian market growth and raw material costs (often from China)."
+    watch:
+      - "Pharma production and exports growing."
+      - "Usually does well when markets are nervous."
+
+  metals:
+    name: "Metals & Mining"
+    short: "Metals"
+    index: mkt_nifty_metal
+    other_indices: []
+    summary: "Steel, aluminium, zinc, copper, coal and iron ore. Profits swing a lot with global metal prices (driven mostly by China) and with Indian construction and car demand."
+    drivers:
+      - "Global metal prices (China's economy, the US dollar)."
+      - "Indian demand from infrastructure, construction and autos."
+      - "Costs of coal and power; import duties."
+    watch:
+      - "Cyclical trick. These stocks often look expensive when profits are at the bottom and cheap when profits are at the top."
+      - "A weaker US dollar usually lifts metal prices."
+      - "Basic metals production in India gives the local demand picture."
+
+  energy:
+    name: "Energy, Oil & Gas, Power"
+    short: "Energy"
+    index: mkt_nifty_energy
+    other_indices: []
+    summary: "Oil refiners and fuel retailers, oil and gas producers, gas distributors and power companies. The oil price matters most, but it helps some and hurts others."
+    drivers:
+      - "Crude oil price. High oil helps producers (ONGC) but hurts fuel retailers, paint makers, airlines and tyre makers."
+      - "Electricity demand growth drives power companies, power equipment and coal."
+      - "Government decisions on fuel prices and special taxes."
+    watch:
+      - "Oil above $90 a barrel hurts India's trade balance, rupee and inflation."
+      - "Electricity production growing above 6-8% means strong power demand."
+
+sections:
+  growth: "Growth & Activity"
+  inflation: "Inflation"
+  rates: "Interest Rates & Bonds"
+  external: "External Sector & Rupee"
+  markets: "Markets & Global"
+
+home_tiles: [gdp_real_yoy, cpi_headline, policy_repo_rate, gsec_10y, iip_general,
+             fx_usdinr, cmd_brent, mkt_nifty50, mkt_sensex, mkt_india_vix]
+
+indicators:
+  # ------------------------------------------------------------------ GROWTH
+  - id: gdp_real_yoy
+    name: "Real GDP growth"
+    series: gdp_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 7
+    bad_below: 5.5
+    ref_lines: [0]
+    panic:
+      - {below: 5, text: "Growth this weak means fewer new jobs, weak company profits and more people unable to repay loans. Stock markets usually fall and RBI is pushed to cut rates."}
+    section: growth
+    sectors: [banking, capgoods, retail]
+    source: "MoSPI National Accounts (quarterly, inflation-adjusted)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "How much more the economy produced this quarter than in the same quarter last year, after removing the effect of price rises."
+    why: "It is the broadest measure of how the economy is doing. Company profits grow faster when the economy grows faster."
+    rising: "Faster growth usually helps banks, capital goods, autos and shopping-related stocks the most."
+    falling: "Slower growth usually helps safer stocks (FMCG, pharma, IT) and makes RBI rate cuts more likely."
+    rule: "For India, above 7% is strong, 6-7% is normal, below 5.5% is weak."
+
+  - id: gdp_nominal_yoy
+    name: "Nominal GDP growth"
+    series: gdp_nominal_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 11
+    bad_below: 8
+    panic:
+      - {below: 7, text: "Company revenues grow slowly, so profits disappoint and share prices are cut. Government tax collections also fall short, which can force spending cuts."}
+    section: growth
+    sectors: [banking, fmcg]
+    source: "MoSPI National Accounts (quarterly, current prices)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "GDP growth including price rises. Real growth plus inflation."
+    why: "Companies report sales in rupees, including price rises. So this is the closest economy-wide number to 'how fast are company sales growing'."
+    rising: "Company sales and profits are likely to grow faster."
+    falling: "Even if real growth looks fine, low price growth keeps company sales growth weak."
+    rule: "10-12% is normal for India. Below 8% has usually meant weak company profits."
+
+  - id: pfce_real_yoy
+    name: "Household spending growth (PFCE)"
+    series: pfce_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 7
+    bad_below: 4
+    panic:
+      - {below: 3, text: "People are cutting back on spending. Sales slow for FMCG, retail, autos and consumer lenders, and companies delay hiring and expansion."}
+    section: growth
+    sectors: [fmcg, retail, auto]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in what households spend on goods and services, after removing price rises. It is about 55-60% of the economy."
+    why: "Household spending is the biggest engine of India's economy and the main driver for consumer companies."
+    rising: "Good for FMCG, retail, autos and banks that lend to consumers."
+    falling: "Consumer companies will likely sell less. Daily-use products hold up better than optional purchases."
+    rule: "If spending grows faster than GDP, consumers are driving the economy."
+
+  - id: gfcf_real_yoy
+    name: "Investment growth (GFCF)"
+    series: gfcf_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 8
+    bad_below: 4
+    panic:
+      - {below: 2, text: "New factories, roads and buildings are not being built. Orders dry up for capital goods, cement and steel companies, and future growth slows."}
+    section: growth
+    sectors: [capgoods, realestate, metals, banking]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in spending on long-lasting assets: buildings, roads, machines and software, by government, companies and households."
+    why: "This is the investment (capex) cycle. It drives demand for machines, cement, steel and business loans."
+    rising: "An investment boom. Good for capital goods, construction, cement, metals and banks."
+    falling: "Investment is slowing. Orders for industrial companies may weaken 6-12 months later."
+    rule: "Investment growing faster than GDP for several quarters means an investment cycle is underway."
+
+  - id: gfcf_to_gdp
+    name: "Investment rate (investment as % of GDP)"
+    series: gfcf_to_gdp
+    kind: rate
+    unit: "% of GDP"
+    freq: Q
+    good: up
+    good_above: 32
+    bad_below: 28
+    section: growth
+    sectors: [capgoods]
+    source: "MoSPI National Accounts (computed)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "What share of the economy goes into building new assets (factories, roads, homes, machines)."
+    why: "A rising share means the economy is investing for future growth. India's peaked at about 35% in 2008 and fell to about 28% by 2020."
+    rising: "The economy is investing more. Good for industrial companies."
+    falling: "Investment is losing share to consumption or government spending."
+    rule: "Quarterly numbers are seasonal (Jan-Mar is usually highest). Compare with the same quarter last year."
+
+  - id: gva_manufacturing_real_yoy
+    name: "Manufacturing growth (GVA)"
+    series: gva_manufacturing_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 8
+    bad_below: 3
+    panic:
+      - {below: 0, text: "Factory output is shrinking. Factories cut shifts and jobs, and profits of manufacturing companies fall."}
+    section: growth
+    sectors: [capgoods, metals, auto]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in the value added by factories, after removing price rises."
+    why: "It shows how manufacturing companies are doing overall, including both volumes and margins."
+    rising: "Factories are doing well. Good for manufacturers and metal companies."
+    falling: "Factories are slowing. Margins may come under pressure."
+    rule: "Compare with factory production (IIP). If GVA grows faster than IIP, margins are improving."
+
+  - id: gva_construction_real_yoy
+    name: "Construction growth (GVA)"
+    series: gva_construction_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 9
+    bad_below: 4
+    panic:
+      - {below: 2, text: "Construction is stalling. Cement, steel, paint and building-material companies see sales drop, and millions of construction jobs are at risk."}
+    section: growth
+    sectors: [realestate, capgoods, metals]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in construction activity (homes, offices, roads, bridges), after removing price rises."
+    why: "Directly drives cement, steel, paint, pipe and tile companies. Construction is also a big employer."
+    rising: "Building boom. Good for cement, steel and building materials."
+    falling: "Construction slowing. Bad for building-material sales."
+    rule: "Double-digit construction growth usually means cement sales grow 8% or more."
+
+  - id: gva_financial_realestate_real_yoy
+    name: "Finance & real estate services growth (GVA)"
+    series: gva_financial_realestate_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 8
+    bad_below: 4
+    section: growth
+    sectors: [banking, realestate]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in banking, insurance, real-estate services and professional services."
+    why: "Shows how fast the financial sector is growing within the economy."
+    rising: "Financial activity is picking up."
+    falling: "Financial services are slowing, often along with slower loan growth."
+    rule: "Read it together with bank loan growth."
+
+  - id: gva_trade_hotels_transport_real_yoy
+    name: "Trade, hotels & transport growth (GVA)"
+    series: gva_trade_hotels_transport_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 8
+    bad_below: 4
+    section: growth
+    sectors: [retail]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in shops, hotels, restaurants, transport and communication."
+    why: "The best broad measure of shopping, travel and eating-out activity."
+    rising: "Good for retail, hotels, airlines and logistics."
+    falling: "Spending on services is cooling."
+    rule: "This sector was hit hardest by COVID, so 2020-2022 numbers swing wildly."
+
+  - id: gva_agriculture_real_yoy
+    name: "Agriculture growth (GVA)"
+    series: gva_agriculture_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 4
+    bad_below: 1.5
+    panic:
+      - {below: 0, text: "Farm output is shrinking, usually after a failed monsoon. Village incomes fall, food prices jump, and sales of FMCG, two-wheelers and tractors drop."}
+    section: growth
+    sectors: [fmcg, auto]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in farming, animal husbandry, forestry and fishing."
+    why: "Farm output decides village incomes. Village incomes decide sales of FMCG products, two-wheelers, tractors and fertilisers."
+    rising: "Villages have more money. Good for FMCG, tractors and two-wheelers."
+    falling: "Rural stress. Mass-market sales will likely slow."
+    rule: "Normal is 3-4% a year. It depends heavily on the monsoon."
+
+  - id: gva_utilities_real_yoy
+    name: "Electricity & utilities growth (GVA)"
+    series: gva_utilities_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 7
+    bad_below: 3
+    section: growth
+    sectors: [energy]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in electricity, gas and water supply."
+    why: "Electricity use is a hard-to-fake sign of real economic activity."
+    rising: "Strong power demand. Good for power companies and coal."
+    falling: "Power demand is softening (sometimes just because of the weather)."
+    rule: "Check monthly electricity production for a faster signal."
+
+  - id: gva_mining_real_yoy
+    name: "Mining growth (GVA)"
+    series: gva_mining_real_yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 6
+    bad_below: 0
+    section: growth
+    sectors: [metals, energy]
+    source: "MoSPI National Accounts"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in mining: coal, iron ore, crude oil, gas and minerals."
+    why: "Shows sales volumes for mining companies and raw material supply for steel and power."
+    rising: "Mining output up."
+    falling: "Mining output down (often because of heavy rains in Jul-Sep)."
+    rule: "Swings with seasons and weather. Look at trends over several quarters."
+
+  - id: iip_general
+    name: "Factory output growth (IIP)"
+    series: iip_general
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 2
+    ref_lines: [0]
+    panic:
+      - {below: -2, text: "Industrial output is shrinking. This often comes before job cuts, weaker company profits and an economic slowdown."}
+    section: growth
+    sectors: [capgoods, metals]
+    source: "MoSPI Index of Industrial Production"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "How much more factories, mines and power plants produced this month than in the same month last year."
+    why: "The main monthly measure of industry. It comes out about 4-6 weeks after the month ends, much faster than GDP."
+    rising: "Industry is gaining speed. Usually good for industrial and cyclical stocks."
+    falling: "Industry is slowing. Manufacturing company profits may weaken."
+    rule: "Monthly numbers jump around (festivals, holidays, last year's base). Trust the 3-month average."
+
+  - id: iip_manufacturing
+    name: "Factory output: manufacturing"
+    series: iip_manufacturing
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 2
+    panic:
+      - {below: -2, text: "Manufacturing output is shrinking. Expect factory layoffs and falling profits at manufacturing companies."}
+    section: growth
+    sectors: [capgoods, auto, metals]
+    source: "MoSPI IIP"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in factory production (about 78% of the IIP)."
+    why: "A monthly read on how much manufacturing companies are producing."
+    rising: "Factories are producing more."
+    falling: "Factories are producing less."
+    rule: "PMI surveys show direction; IIP measures actual output. Use both."
+
+  - id: iip_capital_goods
+    name: "Factory output: capital goods"
+    series: iip_capital_goods
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    panic:
+      - {below: -8, text: "Machinery production is falling sharply. Companies have stopped investing, which hurts capital goods makers now and the economy's growth later."}
+    section: growth
+    sectors: [capgoods]
+    source: "MoSPI IIP (use-based)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of machines and equipment that are used to make other things."
+    why: "The best monthly sign of whether companies and government are investing."
+    rising: "Investment is strengthening. Good for L&T, ABB, Siemens, BHEL, Cummins and similar companies."
+    falling: "Investment demand is cooling."
+    rule: "Very jumpy month to month. Growth above 10% sustained for 3-6 months is the real signal."
+
+  - id: iip_infra_construction
+    name: "Factory output: construction goods"
+    series: iip_infra_construction
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 7
+    bad_below: 2
+    section: growth
+    sectors: [realestate, capgoods, metals]
+    source: "MoSPI IIP (use-based)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of cement, steel, bricks, pipes and other building materials."
+    why: "A monthly read on construction activity."
+    rising: "Construction is strong. Good for cement, steel and building materials."
+    falling: "Construction is slowing (normal during heavy rains in Jul-Sep)."
+    rule: "One of the most reliable monthly indicators for cement and steel company sales."
+
+  - id: iip_consumer_durables
+    name: "Factory output: consumer durables"
+    series: iip_consumer_durables
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 0
+    ref_lines: [0]
+    section: growth
+    sectors: [retail, auto]
+    source: "MoSPI IIP (use-based)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of long-lasting consumer goods: ACs, fridges, phones, two-wheelers, jewellery."
+    why: "Shows demand for things people can choose to postpone."
+    rising: "People are buying more big-ticket items."
+    falling: "Shoppers are holding back, typical when loan rates rise or salaries stagnate."
+    rule: "Production rises before festivals (Aug-Sep) as companies stock up for Oct-Nov sales."
+
+  - id: iip_consumer_nondurables
+    name: "Factory output: daily-use goods"
+    series: iip_consumer_nondurables
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 5
+    bad_below: 0
+    ref_lines: [0]
+    section: growth
+    sectors: [fmcg]
+    source: "MoSPI IIP (use-based)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of food, drinks, soaps, medicines and clothing."
+    why: "The best free monthly sign of FMCG volume growth."
+    rising: "FMCG volumes are improving."
+    falling: "Mass consumption is weak. FMCG sales growth will likely disappoint."
+    rule: "FMCG companies report volumes only every quarter; this gives an earlier read."
+
+  - id: iip_primary_goods
+    name: "Factory output: primary goods"
+    series: iip_primary_goods
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 5
+    bad_below: 1
+    section: growth
+    sectors: [energy, metals]
+    source: "MoSPI IIP (use-based)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of basic inputs: mining, electricity, fertilisers and fuels."
+    why: "The base of the industrial chain."
+    rising: "Basic industry is picking up."
+    falling: "Basic industry is slowing."
+    rule: "Heavily affected by electricity and mining, which depend on the weather."
+
+  - id: iip_intermediate_goods
+    name: "Factory output: intermediate goods"
+    series: iip_intermediate_goods
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 5
+    bad_below: 1
+    section: growth
+    sectors: [metals]
+    source: "MoSPI IIP (use-based)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of half-finished goods (yarn, chemicals, steel sheets, parts)."
+    why: "These are needed before final products are made, so they often rise before overall industry does."
+    rising: "Pipeline demand is improving."
+    falling: "Pipeline demand is slowing."
+    rule: "A useful early signal for overall manufacturing."
+
+  - id: iip_electricity
+    name: "Factory output: electricity"
+    series: iip_electricity
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 1
+    panic:
+      - {below: -3, text: "Electricity use is falling. Unless it is just a cool or very rainy month, it means factories and businesses are slowing down."}
+    section: growth
+    sectors: [energy]
+    source: "MoSPI IIP"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in electricity generation."
+    why: "Power use is a hard-to-fake sign of real activity and drives power company revenues."
+    rising: "Strong power demand. Good for NTPC, Power Grid, Tata Power, coal and power equipment."
+    falling: "Power demand is softening. Check the weather first."
+    rule: "Weather explains most monthly jumps. Look at the 3-6 month trend."
+
+  - id: iip_mining
+    name: "Factory output: mining"
+    series: iip_mining
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 5
+    bad_below: 0
+    section: growth
+    sectors: [metals, energy]
+    source: "MoSPI IIP"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in mining output: coal, iron ore, crude oil, natural gas."
+    why: "Sales volumes for Coal India, NMDC and oil producers."
+    rising: "Mining volumes up."
+    falling: "Mining volumes down (often due to rains)."
+    rule: "Seasonal. Compare the same months across years."
+
+  # --- IIP industry detail (sector pages)
+  - id: iip_motor_vehicles
+    name: "Factory output: motor vehicles"
+    series: iip_motor_vehicles
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    panic:
+      - {below: -10, text: "Vehicle production is falling sharply. Automakers and their parts suppliers face falling sales and profits."}
+    sectors: [auto]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of cars, trucks and their parts."
+    why: "A monthly view of how much the auto industry is producing."
+    rising: "Automakers are ramping up. Good for carmakers and parts makers."
+    falling: "Production is slowing, possibly to clear excess stock at dealers."
+    rule: "Cross-check with monthly sales numbers from SIAM and FADA."
+
+  - id: iip_pharma
+    name: "Factory output: pharmaceuticals"
+    series: iip_pharma
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 0
+    ref_lines: [0]
+    sectors: [pharma]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of medicines."
+    why: "Shows how much pharma companies are making for India and exports."
+    rising: "Medicine production is growing."
+    falling: "Medicine production is slowing."
+    rule: "Jumpy; big export orders or factory shutdowns can swing it."
+
+  - id: iip_basic_metals
+    name: "Factory output: basic metals"
+    series: iip_basic_metals
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 7
+    bad_below: 2
+    sectors: [metals]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of steel, aluminium, copper and zinc."
+    why: "Shows local demand for metal companies."
+    rising: "Metal output is strong, usually because of construction and auto demand."
+    falling: "Metal output is slowing."
+    rule: "Volume is only half the story. Global metal prices matter more for profits."
+
+  - id: iip_electrical_equipment
+    name: "Factory output: electrical equipment"
+    series: iip_electrical_equipment
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    sectors: [capgoods, energy]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of transformers, cables, switches, motors and batteries."
+    why: "Shows spending on power grids and electrification, a key theme for capital goods companies."
+    rising: "Grid and electrification spending is strong. Good for ABB, Siemens, Hitachi Energy and cable makers."
+    falling: "Demand for electrical equipment is cooling."
+    rule: "Sustained double-digit growth confirms the power-investment theme."
+
+  - id: iip_machinery
+    name: "Factory output: machinery"
+    series: iip_machinery
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    sectors: [capgoods]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of industrial machines (pumps, compressors, engines, machine tools)."
+    why: "Shows whether private companies are investing in their factories."
+    rising: "Factories are buying machines, so private investment is reviving."
+    falling: "Private companies are hesitant to invest."
+    rule: "A better sign of private investment than overall capital goods, which includes government-driven items."
+
+  - id: iip_food_products
+    name: "Factory output: food products"
+    series: iip_food_products
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 5
+    bad_below: 0
+    ref_lines: [0]
+    sectors: [fmcg]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of packaged food (dairy, edible oil, sugar, biscuits)."
+    why: "A volume signal for food companies."
+    rising: "Food processing volumes up."
+    falling: "Food volumes down (sugar season timing can swing it)."
+    rule: "Sugar is made mostly Nov-Apr, which causes big monthly swings."
+
+  - id: iip_beverages
+    name: "Factory output: beverages"
+    series: iip_beverages
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 0
+    ref_lines: [0]
+    sectors: [fmcg]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of soft drinks, packaged water, beer and spirits."
+    why: "A demand signal for beverage companies (summer-heavy)."
+    rising: "Strong drink demand (often a hot summer)."
+    falling: "Weak drink demand (often an early or wet monsoon)."
+    rule: "Weather-driven. Compare the same season across years."
+
+  - id: iip_nonmetallic_minerals
+    name: "Factory output: cement & minerals"
+    series: iip_nonmetallic_minerals
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 7
+    bad_below: 2
+    sectors: [realestate]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of cement, glass, ceramics, tiles and bricks."
+    why: "The closest free monthly measure of cement industry sales."
+    rising: "Cement volumes up. Good for UltraTech, Ambuja, Shree Cement and others."
+    falling: "Cement demand is weak."
+    rule: "Cement volumes usually grow 1.1-1.3 times as fast as GDP."
+
+  - id: iip_refined_petroleum
+    name: "Factory output: refined fuels"
+    series: iip_refined_petroleum
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 4
+    bad_below: -2
+    sectors: [energy]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of diesel, petrol, jet fuel and LPG."
+    why: "How hard refineries (Reliance, IOC, BPCL, HPCL) are running."
+    rising: "Refineries are running harder."
+    falling: "Lower output, often due to planned maintenance shutdowns."
+    rule: "Maintenance shutdowns cause big one-off dips."
+
+  - id: iip_electronics
+    name: "Factory output: electronics"
+    series: iip_electronics
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 10
+    bad_below: 0
+    sectors: [retail, capgoods]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of phones, computers and electronic parts."
+    why: "Tracks India's electronics manufacturing boom and companies like Dixon and Kaynes."
+    rising: "Electronics manufacturing is scaling up."
+    falling: "Electronics output is slowing."
+    rule: "A fast-growing new industry, so very high growth rates are normal here."
+
+  - id: iip_chemicals
+    name: "Factory output: chemicals"
+    series: iip_chemicals
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 0
+    sectors: [pharma, metals]
+    source: "MoSPI IIP (manufacturing)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "Growth in production of chemicals (specialty, agro, paints, fertilisers)."
+    why: "A volume signal for chemical, paint and fertiliser companies."
+    rising: "Chemical volumes recovering."
+    falling: "Chemical demand is weak (often cheap Chinese imports)."
+    rule: "Chinese export prices strongly affect Indian chemical company profits."
+
+  # ------------------------------------------------------------------ INFLATION
+  - id: cpi_headline
+    name: "Retail inflation (CPI)"
+    series: cpi_headline
+    kind: rate
+    unit: "%"
+    freq: M
+    good: down
+    good_below: 4.5
+    bad_above: 6
+    ref_lines: [4]
+    band: [2, 6]
+    panic:
+      - {above: 7.5, text: "Prices are rising very fast. RBI raises rates aggressively, so loans and EMIs get costlier, people cut spending and share prices usually fall (as in 2022)."}
+      - {below: 1.5, text: "Prices are barely rising. That usually means demand is very weak, and companies cannot raise prices, which hurts profits."}
+    section: inflation
+    sectors: [banking, fmcg, retail, realestate]
+    source: "MoSPI Consumer Price Index (base 2024 from 2026; base 2012 before)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "How much more the things households buy cost now compared with a year ago."
+    why: "RBI's job is to keep this near 4% (anywhere from 2% to 6% is acceptable). So this number largely decides interest rates, and interest rates move stock prices."
+    rising: "RBI may raise rates. Loans get costlier, rate-sensitive stocks (banks, real estate, autos) suffer, and people's money buys less."
+    falling: "RBI gets room to cut rates. Good for rate-sensitive stocks and consumer spending."
+    rule: "Two or three quarters above 6% have usually led RBI to raise rates. Staying near or below 4% opens room for cuts."
+    notes:
+      - {above: 6, text: "Above RBI's 6% upper limit, so a rate hike (or at least no cut) is likely."}
+      - {below: 2, text: "Below RBI's 2% lower limit, so RBI has room to cut rates a lot."}
+
+  - id: cpi_food
+    name: "Food inflation (CPI)"
+    series: cpi_food
+    kind: rate
+    unit: "%"
+    freq: M
+    good: down
+    good_below: 4
+    bad_above: 7
+    ref_lines: [4]
+    panic:
+      - {above: 10, text: "Food is getting very expensive. Poorer families cut other spending, overall inflation jumps, and RBI keeps rates high. FMCG volumes and rural demand suffer."}
+    section: inflation
+    sectors: [fmcg]
+    source: "MoSPI CPI (food & beverages)"
+    source_url: https://esankhyiki.mospi.gov.in
+    what: "How much more food and drinks cost now compared with a year ago."
+    why: "Food is about 40% of the CPI basket and the most jumpy part. It drives overall inflation and household budgets."
+    rising: "Households have less left for other purchases and RBI stays cautious. Farmers may earn more, though."
+    falling: "Household budgets get relief and overall inflation falls."
+    rule: "Food spikes (vegetables, pulses) usually fade within 3-6 months. RBI ignores short spikes but not long ones."
+
+  - id: wpi_headline
+    name: "Wholesale inflation (WPI)"
+    series: wpi_headline
+    kind: rate
+    unit: "%"
+    freq: M
+    good: neutral
+    panic:
+      - {above: 12, text: "Raw material and fuel costs are rising very fast. Companies that cannot raise prices see profits crushed, and retail inflation usually follows."}
+    section: inflation
+    sectors: [fmcg, metals, auto]
+    source: "Office of Economic Adviser WPI, via MoSPI API"
+    source_url: https://eaindustry.nic.in
+    what: "How much more goods cost at the wholesale (factory and bulk) level compared with a year ago."
+    why: "It is close to what companies pay for raw materials. Comparing it with retail inflation hints at whether company margins are rising or falling."
+    rising: "Raw material costs rising. Companies that can pass on prices are fine; others lose margin. Metal producers benefit."
+    falling: "Raw material costs easing. Margins improve for consumer, auto and other companies that use commodities."
+    rule: "If WPI is well below CPI, company costs are rising slower than selling prices, so margins usually improve."
+
+  # ------------------------------------------------------------------ RATES & BONDS
+  - id: policy_repo_rate
+    name: "RBI repo rate"
+    series: policy_repo_rate
+    kind: rate
+    unit: "%"
+    freq: D
+    step: true
+    good: down
+    panic:
+      - {above: 7.5, text: "Money is very expensive. Loans, EMIs and business borrowing cost a lot, growth slows and stock valuations usually fall."}
+    section: rates
+    sectors: [banking, realestate, auto]
+    source: "RBI (policy decisions; live value from rbi.org.in)"
+    source_url: https://www.rbi.org.in
+    what: "The interest rate at which RBI lends money to banks. India's main interest rate."
+    why: "Every other interest rate (home loans, car loans, FDs, bonds) moves with it. It affects company borrowing costs, home affordability and stock valuations."
+    rising: "RBI is raising rates to fight inflation. Usually bad for real estate, autos, NBFCs and small companies."
+    falling: "RBI is cutting rates to support growth. Usually good for real estate, autos, NBFCs and stocks in general, with a 6-12 month delay."
+    rule: "Repo minus inflation is the 'real rate'. Above 1.5-2% is tight (slows the economy); below 0.5% is loose (supports it)."
+
+  - id: gsec_10y
+    name: "10-year government bond yield"
+    series: gsec_10y_long
+    kind: rate
+    unit: "%"
+    freq: M
+    good: down
+    good_below: 6.5
+    bad_above: 7.5
+    panic:
+      - {above: 8, text: "Borrowing gets expensive for the government and companies, bond prices fall, foreign investors may pull money out, and stock valuations come under pressure."}
+    section: rates
+    sectors: [banking, realestate]
+    source: "FBIL par yield (from 2018) and OECD via FRED (before)"
+    source_url: https://www.fbil.org.in
+    what: "The interest the government pays to borrow money for 10 years. The benchmark interest rate for India's markets."
+    why: "Investors compare stock returns with this safe return. When it rises, stocks look less attractive and company borrowing gets costlier."
+    rising: "Bad for stock valuations (especially expensive growth stocks) and for banks' bond holdings."
+    falling: "Good for stock valuations, banks' bond holdings and rate-sensitive sectors."
+    rule: "If Nifty's earnings yield (1 divided by P/E) is far below the 10-year yield, stocks look expensive compared with bonds."
+
+  - id: gsec_5y
+    name: "5-year government bond yield"
+    series: gsec_5y
+    kind: rate
+    unit: "%"
+    freq: D
+    good: down
+    section: rates
+    sectors: [banking]
+    source: "FBIL G-Sec par yield"
+    source_url: https://www.fbil.org.in
+    what: "The interest the government pays to borrow for 5 years."
+    why: "Medium-term rates. Car loans, business loans and many corporate bonds are priced off this part of the curve."
+    rising: "Medium-term borrowing is getting costlier."
+    falling: "Medium-term borrowing is getting cheaper."
+    rule: "It moves most with expectations of RBI's next few rate decisions."
+
+  - id: gsec_20y
+    name: "20-year government bond yield"
+    series: gsec_20y
+    kind: rate
+    unit: "%"
+    freq: D
+    good: down
+    section: rates
+    sectors: []
+    source: "FBIL G-Sec par yield"
+    source_url: https://www.fbil.org.in
+    what: "The interest the government pays to borrow for 20 years."
+    why: "Long-term rates. Insurance companies and pension funds invest here; it reflects long-run inflation and government debt worries."
+    rising: "Investors want more to lend long-term, often due to inflation or government borrowing worries."
+    falling: "Long-term confidence is improving."
+    rule: "Usually 0.2-0.5% above the 10-year yield."
+
+  - id: gsec_30y
+    name: "30-year government bond yield"
+    series: gsec_30y
+    kind: rate
+    unit: "%"
+    freq: D
+    good: down
+    section: rates
+    sectors: []
+    source: "FBIL G-Sec par yield"
+    source_url: https://www.fbil.org.in
+    what: "The interest the government pays to borrow for 30 years."
+    why: "The longest-term rate. Mostly bought by insurers and pension funds."
+    rising: "Long-run inflation or debt worries are growing."
+    falling: "Long-run worries are easing."
+    rule: "A big gap between the 30-year and 1-year yields means markets expect higher rates or inflation in the future."
+
+  - id: gsec_10y_minus_1y
+    name: "Yield curve (10-year minus 1-year)"
+    series: gsec_10y_minus_1y
+    kind: rate
+    unit: "pp"
+    freq: D
+    good: up
+    good_above: 0.5
+    bad_below: 0
+    ref_lines: [0]
+    panic:
+      - {below: -0.1, text: "The curve has inverted: short-term borrowing costs more than long-term. Around the world this has often come before economic slowdowns, and it squeezes bank margins."}
+    section: rates
+    sectors: [banking]
+    source: "Computed from FBIL par yields"
+    source_url: https://www.fbil.org.in
+    what: "The difference between the 10-year and 1-year government bond yields."
+    why: "Normally long-term borrowing costs more. When short-term rates rise above long-term rates (inversion), markets expect a slowdown."
+    rising: "The curve is getting steeper, a sign of growth expectations. Good for bank margins."
+    falling: "The curve is flattening. A warning sign if it goes below zero."
+    rule: "In India the gap has usually been 0.3-1.5 percentage points."
+
+  - id: term_spread
+    name: "10-year yield minus repo rate"
+    series: term_spread
+    kind: rate
+    unit: "pp"
+    freq: M
+    good: up
+    good_above: 0.75
+    bad_below: 0
+    ref_lines: [0]
+    panic:
+      - {below: -0.25, text: "Bond markets expect RBI to cut rates soon because the economy is weakening, and banks earn less from lending long and borrowing short."}
+    section: rates
+    sectors: [banking]
+    source: "Computed (10-year yield minus repo rate)"
+    source_url: ""
+    what: "How far the 10-year bond yield is above RBI's policy rate."
+    why: "Shows what bond markets expect. A large positive gap means they expect growth or higher rates; a negative gap means they expect cuts."
+    rising: "Markets expect stronger growth. Usually good for bank margins."
+    falling: "Markets expect weaker growth or rate cuts."
+    rule: "In India the 10-year has usually been 0.5-1.5 points above the repo rate."
+
+  - id: tbill_91d
+    name: "91-day T-bill yield"
+    series: tbill_91d
+    kind: snapshot
+    unit: "%"
+    freq: D
+    good: neutral
+    section: rates
+    sectors: [banking]
+    source: "RBI homepage (saved at each refresh)"
+    source_url: https://www.rbi.org.in
+    what: "The interest the government pays to borrow for 3 months."
+    why: "Shows whether there is plenty of cash in the banking system. Well above the repo rate means cash is tight; below it means cash is plentiful."
+    rising: "Cash in the system is getting tighter."
+    falling: "Cash in the system is getting easier."
+    rule: "History builds up from your first refresh, because RBI's homepage only shows today's value."
+
+  - id: crr
+    name: "Cash reserve ratio (CRR)"
+    series: crr
+    kind: snapshot
+    unit: "%"
+    freq: D
+    good: down
+    section: rates
+    sectors: [banking]
+    source: "RBI homepage (saved at each refresh)"
+    source_url: https://www.rbi.org.in
+    what: "The share of deposits banks must keep with RBI as cash, earning no interest."
+    why: "A cut frees money for banks to lend and directly raises their profits."
+    rising: "Less money for banks to lend. Bad for bank margins."
+    falling: "More money for banks to lend. Good for bank margins."
+    rule: "Each 0.5% cut frees roughly 1 lakh crore rupees for lending."
+
+  # ------------------------------------------------------------------ EXTERNAL
+  - id: fx_usdinr
+    name: "US dollar to rupee"
+    series: fx_usdinr
+    kind: price
+    unit: "₹ per $"
+    freq: D
+    good: down
+    panic_on: change_1y
+    panic:
+      - {above: 8, text: "The rupee has fallen more than 8% in a year (like 2013). Imports like oil get much costlier, inflation rises, foreign investors pull money out, and RBI may raise rates to defend the rupee."}
+    section: external
+    sectors: [it, pharma, energy]
+    source: "Yahoo Finance (INR=X)"
+    source_url: https://finance.yahoo.com/quote/INR=X
+    what: "How many rupees it takes to buy one US dollar. A higher number means a weaker rupee."
+    why: "A weaker rupee helps exporters (IT, pharma) and hurts importers (oil companies, electronics) and companies with dollar loans. A fast fall scares foreign investors."
+    rising: "Rupee weakening. Good for IT and pharma profits; bad for oil costs, inflation and foreign investment flows."
+    falling: "Rupee strengthening. Good for foreign investment flows and importers; slightly bad for IT and pharma margins."
+    rule: "The rupee has fallen about 3-4% a year on average over the long run. Only faster falls are worrying."
+
+  - id: trade_balance_usd_bn
+    name: "Trade balance (goods)"
+    series: trade_balance_usd_bn
+    kind: level
+    unit: "$ bn"
+    freq: M
+    good: up
+    ref_lines: [0]
+    panic:
+      - {below: -40, text: "India is buying far more from abroad than it sells. More dollars leave the country, which pushes the rupee down and can force RBI to spend reserves or raise rates."}
+    section: external
+    sectors: [energy]
+    source: "OECD/IMF via FRED (exports minus imports)"
+    source_url: https://fred.stlouisfed.org/series/XTEXVA01INM667S
+    what: "Goods exported minus goods imported in the month. India usually imports more than it exports, so this is negative."
+    why: "A bigger deficit means more dollars leaving, which weakens the rupee. Oil and gold imports drive it."
+    rising: "The deficit is shrinking (number moving up). Good for the rupee."
+    falling: "The deficit is widening. Check whether oil, gold or electronics imports are jumping."
+    rule: "IT exports and money sent home by Indians abroad cover much of this gap, so the overall external balance is far smaller."
+
+  - id: exports_usd_bn
+    name: "Export growth (goods)"
+    series: exports_usd_bn
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    panic:
+      - {below: -10, text: "Exports are falling sharply. Global demand is weak or Indian goods are uncompetitive, which hurts export-heavy companies and the rupee."}
+    section: external
+    sectors: [pharma, metals, auto]
+    source: "OECD/IMF via FRED"
+    source_url: https://fred.stlouisfed.org/series/XTEXVA01INM667S
+    what: "How much more (or less) India's goods exports earned this month than a year ago, in US dollars."
+    why: "Shows global demand for Indian products (engineering goods, fuels, medicines, phones, textiles)."
+    rising: "Strong demand abroad. Good for exporters."
+    falling: "Weak global demand or a rupee that is too strong."
+    rule: "Petroleum product exports make this sensitive to oil prices."
+
+  - id: forex_reserves_ex_gold
+    name: "Forex reserves (excluding gold)"
+    series: forex_reserves_ex_gold
+    kind: level
+    unit: "$ bn"
+    freq: M
+    good: up
+    panic_on: change_1y
+    panic:
+      - {below: -10, text: "RBI's dollar reserves fell more than 10% in a year. RBI is spending heavily to stop the rupee from falling, a sign of serious money outflow."}
+    section: external
+    sectors: []
+    source: "IMF via FRED"
+    source_url: https://fred.stlouisfed.org/series/TRESEGINM052N
+    what: "The foreign currency (mostly dollars) that RBI holds."
+    why: "India's safety cushion. Big reserves let RBI protect the rupee and reassure foreign investors."
+    rising: "RBI is collecting dollars (usually strong inflows). The rupee is well protected."
+    falling: "RBI is selling dollars to support the rupee, a sign of pressure."
+    rule: "Comfortable if reserves can pay for more than 9-10 months of imports."
+
+  - id: cmd_brent
+    name: "Brent crude oil"
+    series: cmd_brent
+    kind: price
+    unit: "$/bbl"
+    freq: D
+    good: down
+    good_below: 75
+    bad_above: 90
+    panic:
+      - {above: 100, text: "Oil above $100 hurts India badly. The import bill jumps, the rupee weakens, fuel and transport costs push inflation up, and the government may need to cut taxes or raise subsidies."}
+    notes:
+      - {above: 90, text: "Above $90 a barrel, oil starts to hurt India's trade balance, rupee and inflation."}
+    section: external
+    sectors: [energy, fmcg, auto]
+    source: "Yahoo Finance (BZ=F, front-month future)"
+    source_url: https://finance.yahoo.com/quote/BZ=F
+    what: "The global price of crude oil per barrel. India imports about 85% of the oil it uses."
+    why: "Oil is India's biggest economic weak spot. Every $10 rise adds billions to the import bill, pushes up inflation and weakens the rupee."
+    rising: "Bad for India's economy, fuel retailers, paint makers, tyre makers, airlines and FMCG packaging costs. Good for oil producers like ONGC."
+    falling: "Good for India's trade balance, inflation, rupee and government finances; lower costs for oil users."
+    rule: "$60-80 is comfortable for India; above $90 starts to hurt."
+
+  # ------------------------------------------------------------------ MARKETS & GLOBAL
+  - id: mkt_nifty50
+    name: "Nifty 50"
+    series: mkt_nifty50
+    kind: price
+    unit: "index"
+    freq: D
+    good: up
+    panic_on: drawdown
+    panic:
+      - {above: 20, text: "The Nifty is more than 20% below its 1-year high, which is a bear market. Investors are worried about the economy or profits, and fear can feed on itself."}
+    section: markets
+    sectors: []
+    source: "Yahoo Finance (^NSEI)"
+    source_url: https://finance.yahoo.com/quote/%5ENSEI
+    what: "India's main stock index: the 50 largest companies on the NSE."
+    why: "The overall market. Sector indices are compared with it to see which sectors are leading."
+    rising: "Market uptrend."
+    falling: "Market downtrend."
+    rule: "The market usually moves 6-9 months before the economy, so it often turns before the data does."
+
+  - id: mkt_sensex
+    name: "Sensex"
+    series: mkt_sensex
+    kind: price
+    unit: "index"
+    freq: D
+    good: up
+    panic_on: drawdown
+    panic:
+      - {above: 20, text: "The Sensex is more than 20% below its 1-year high, which is a bear market. Investors are worried about the economy or profits."}
+    section: markets
+    sectors: []
+    source: "Yahoo Finance (^BSESN)"
+    source_url: https://finance.yahoo.com/quote/%5EBSESN
+    what: "India's oldest stock index: 30 large companies on the BSE."
+    why: "Moves almost exactly like the Nifty 50 (same big companies). It is the number most often quoted in the news."
+    rising: "Market uptrend."
+    falling: "Market downtrend."
+    rule: "If the Sensex and Nifty ever move very differently, a few big stocks are driving one of them."
+
+  - id: mkt_india_vix
+    name: "India VIX (fear gauge)"
+    series: mkt_india_vix
+    kind: price
+    unit: "index"
+    freq: D
+    good: down
+    panic:
+      - {above: 25, text: "Investors are very scared and expect big market swings. This happens in crashes and crises (elections, wars, global shocks). Often near market bottoms, but painful while it lasts."}
+    section: markets
+    sectors: []
+    source: "Yahoo Finance (^INDIAVIX)"
+    source_url: https://finance.yahoo.com/quote/%5EINDIAVIX
+    what: "How big the market expects Nifty swings to be over the next 30 days, worked out from option prices."
+    why: "A measure of fear in the market."
+    rising: "Fear rising. Markets are usually falling or nervous."
+    falling: "Markets are calm."
+    rule: "Below 13 is calm, 13-20 is normal, above 25 is high stress."
+
+  - id: us_10y_yield
+    name: "US 10-year bond yield"
+    series: us_10y_yield
+    kind: price
+    unit: "%"
+    freq: D
+    good: down
+    panic:
+      - {above: 5.5, text: "US bonds pay so much that global money leaves emerging markets like India. Foreign investors sell Indian stocks, the dollar strengthens and the rupee weakens."}
+    section: markets
+    sectors: [it]
+    source: "Yahoo Finance (^TNX)"
+    source_url: https://finance.yahoo.com/quote/%5ETNX
+    what: "The interest the US government pays to borrow for 10 years. The world's benchmark interest rate."
+    why: "When US rates are high, global investors keep money in the US instead of India."
+    rising: "Bad for foreign investment in India, the rupee and expensive growth stocks."
+    falling: "Good for money flowing into India."
+    rule: "If the gap between India's and the US 10-year yields shrinks below 2.5-3 points, India looks less attractive to foreigners."
+
+  - id: fx_dxy
+    name: "US dollar index (DXY)"
+    series: fx_dxy
+    kind: price
+    unit: "index"
+    freq: D
+    good: down
+    panic:
+      - {above: 110, text: "The dollar is very strong. Money rushes out of emerging markets, the rupee falls, metal prices drop and foreign investors sell Indian stocks."}
+    section: markets
+    sectors: [metals]
+    source: "Yahoo Finance (DX-Y.NYB)"
+    source_url: https://finance.yahoo.com/quote/DX-Y.NYB
+    what: "The value of the US dollar against other major currencies."
+    why: "A strong dollar usually means investors are cautious, money leaves emerging markets and commodity prices fall."
+    rising: "Pressure on the rupee and foreign flows; metal prices usually weaken."
+    falling: "Supports flows into India and commodity prices."
+    rule: "Metals and emerging-market stocks tend to move opposite to the dollar index."
+
+  - id: cmd_gold_usd
+    name: "Gold"
+    series: cmd_gold_usd
+    kind: price
+    unit: "$/oz"
+    freq: D
+    good: neutral
+    section: markets
+    sectors: [retail]
+    source: "Yahoo Finance (GC=F)"
+    source_url: https://finance.yahoo.com/quote/GC=F
+    what: "The international price of gold in US dollars per ounce."
+    why: "India is the world's #2 gold buyer. Gold prices affect jewellers (Titan, Kalyan), gold-loan companies (Muthoot, Manappuram) and India's import bill."
+    rising: "Good for gold-loan companies and jewellers' stock value. Can reduce jewellery buying and widens the trade deficit."
+    falling: "Jewellery demand often picks up; smaller import bill."
+    rule: "Gold and the fear gauge (VIX) rising together means global investors are nervous."
+
+  # ------------------------------------------------------------------ MANUAL (no free API)
+  - id: bank_credit_yoy
+    name: "Bank loan growth"
+    series: bank_credit_yoy
+    manual: true
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 12
+    bad_below: 9
+    panic:
+      - {below: 7, text: "Banks are barely lending more. Either businesses and people don't want loans (weak economy) or banks are scared to lend. Bank profits slow and the economy loses fuel."}
+    sectors: [banking, retail]
+    source: "RBI - Sectoral Deployment of Bank Credit (monthly)"
+    source_url: https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx
+    how_to: "Search RBI press releases for 'Sectoral Deployment of Bank Credit'. Enter the % growth of non-food bank credit vs a year ago."
+    entry_unit: "% growth"
+    example: "RBI's release says non-food bank credit grew 11.2% year-on-year → type 11.2"
+    what: "How much more banks have lent compared with a year ago."
+    why: "Loan growth is revenue growth for banks, and loans fuel spending and investment."
+    rising: "Good for bank profits and a sign of a healthy economy."
+    falling: "Bank profits will grow slower. Demand may be weak or banks are being careful."
+    rule: "Loans growing much faster than deposits for long squeezes bank margins."
+
+  - id: bank_deposit_yoy
+    name: "Bank deposit growth"
+    series: bank_deposit_yoy
+    manual: true
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 11
+    bad_below: 8
+    sectors: [banking]
+    source: "RBI - Scheduled Banks' Statement of Position (every 2 weeks)"
+    source_url: https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx
+    how_to: "From RBI's 'Scheduled Banks Statement of Position', enter the % growth of aggregate deposits vs a year ago (last report of the month)."
+    entry_unit: "% growth"
+    example: "RBI's statement shows deposits up 10.4% from a year ago → type 10.4"
+    what: "How much more money people and companies have deposited in banks compared with a year ago."
+    why: "Deposits are the money banks lend. If deposits lag loans, banks must raise FD rates and earn less."
+    rising: "Easier for banks to fund loans."
+    falling: "Banks must compete for deposits, which squeezes margins."
+    rule: "If loan growth is more than 3 points above deposit growth, expect margin pressure."
+
+  - id: gnpa_ratio
+    name: "Bad loans ratio (Gross NPA, all banks)"
+    series: gnpa_ratio
+    manual: true
+    kind: rate
+    unit: "%"
+    freq: Q
+    good: down
+    good_below: 3
+    bad_above: 6
+    panic:
+      - {above: 7, text: "Many borrowers have stopped paying. Banks must set aside huge amounts for losses, profits collapse, lending slows and the whole economy suffers (as in 2016-2019)."}
+    sectors: [banking]
+    source: "RBI Financial Stability Report (June & December)"
+    source_url: https://www.rbi.org.in/Scripts/FsReports.aspx
+    how_to: "Enter the gross NPA ratio of scheduled commercial banks from each Financial Stability Report (date it at the end of the month it refers to, e.g. 2026-09-30)."
+    entry_unit: "%"
+    example: "The Financial Stability Report says Gross NPA of all banks was 2.3% in September → choose Sep and type 2.3"
+    what: "Loans that have stopped being repaid, as a % of all bank loans."
+    why: "Bad loans cost banks money. This cycle (peak about 11% in 2018) was the biggest driver of bank stocks in the last decade."
+    rising: "Banks will make provisions (set money aside for losses), profits fall, bank stocks fall."
+    falling: "Fewer losses, higher profits, bank stocks re-rate up."
+    rule: "The direction matters more than the level; watch for turning points."
+
+  - id: gst_collections
+    name: "GST collection growth"
+    series: gst_collections
+    manual: true
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 10
+    bad_below: 5
+    panic:
+      - {below: 2, text: "Tax collections are barely growing, a sign that buying and selling across the economy is slowing. Government finances also get squeezed."}
+    section: growth
+    sectors: [retail, fmcg]
+    source: "GST Council / PIB monthly release"
+    source_url: https://www.pib.gov.in
+    how_to: "Enter gross GST collections for the month in ₹ crore (released on the 1st of the next month). The dashboard works out the growth."
+    entry_unit: "₹ crore"
+    example: "GST collected in November was ₹1,95,000 crore → type 195000 (no commas needed)"
+    what: "How much more GST the government collected this month than a year ago."
+    why: "A very fast (released on the 1st of each month) read on business activity and spending."
+    rising: "Spending and business activity are strong (or tax compliance improved)."
+    falling: "Activity is slowing. Check whether GST rates were cut, which also lowers collections."
+    rule: "GST rate changes distort comparisons. The September 2025 rate cuts lowered collections mechanically."
+
+  - id: pmi_manufacturing
+    name: "PMI manufacturing"
+    series: pmi_manufacturing
+    manual: true
+    kind: level
+    unit: "index"
+    freq: M
+    good: up
+    good_above: 55
+    bad_below: 50
+    ref_lines: [50]
+    panic:
+      - {below: 50, text: "Below 50 means factories say business is shrinking compared with last month. Usually followed by weaker production and hiring."}
+    section: growth
+    sectors: [capgoods, metals]
+    source: "HSBC India PMI (S&P Global) press release"
+    source_url: https://www.pmi.spglobal.com/Public/Release/PressReleases
+    how_to: "Enter the headline HSBC India Manufacturing PMI (released on the 1st working day of the month)."
+    entry_unit: "index value"
+    example: "The HSBC India Manufacturing PMI for November was 57.4 → type 57.4"
+    what: "A survey of factory purchase managers. Above 50 means business is growing vs last month; below 50 means shrinking."
+    why: "The earliest monthly signal of where industry is heading; usually leads factory output by 1-2 months."
+    rising: "Factory momentum improving."
+    falling: "Momentum fading."
+    rule: "India's PMI often stays above 55. The trend matters more than the level."
+
+  - id: pmi_services
+    name: "PMI services"
+    series: pmi_services
+    manual: true
+    kind: level
+    unit: "index"
+    freq: M
+    good: up
+    good_above: 55
+    bad_below: 50
+    ref_lines: [50]
+    panic:
+      - {below: 50, text: "Service businesses (over half the economy) say activity is shrinking. Jobs and spending usually weaken next."}
+    section: growth
+    sectors: [retail, it]
+    source: "HSBC India PMI (S&P Global) press release"
+    source_url: https://www.pmi.spglobal.com/Public/Release/PressReleases
+    how_to: "Enter the headline HSBC India Services PMI (released on the 3rd working day of the month)."
+    entry_unit: "index value"
+    example: "The HSBC India Services PMI for November was 59.1 → type 59.1"
+    what: "A survey of service businesses. Above 50 means growing; below 50 means shrinking."
+    why: "Services are about 55% of the economy, and this is the only fast monthly read on them."
+    rising: "Service activity improving."
+    falling: "Service activity fading."
+    rule: "Read with GST and loan growth for the full spending picture."
+
+  - id: pv_sales
+    name: "Car sales growth"
+    series: pv_sales
+    manual: true
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    panic:
+      - {below: -15, text: "Car sales are collapsing. City buyers are pulling back hard, automakers cut production, and dealers offer heavy discounts."}
+    sectors: [auto, retail]
+    source: "SIAM (factory dispatches) monthly"
+    source_url: https://www.siam.in
+    how_to: "Enter domestic passenger vehicle dispatches (units) for the month from SIAM (out around the 2nd week). Growth is worked out for you."
+    entry_unit: "units sold"
+    example: "SIAM says 3,85,000 passenger vehicles were dispatched in November → type 385000"
+    what: "How many more cars and SUVs were sent from factories to dealers than a year ago."
+    why: "Shows spending by city and better-off buyers. Drives Maruti, M&M, Tata, Hyundai and their parts suppliers."
+    rising: "City shoppers are confident."
+    falling: "Car demand slowing; watch for discounts and stock piling up at dealers."
+    rule: "Compare with FADA showroom sales. Factory dispatches running ahead of showroom sales for long is a warning."
+
+  - id: two_wheeler_sales
+    name: "Two-wheeler sales growth"
+    series: two_wheeler_sales
+    manual: true
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    panic:
+      - {below: -15, text: "Two-wheeler sales are collapsing, a strong sign that ordinary and village households are under money stress."}
+    sectors: [auto, fmcg]
+    source: "SIAM (factory dispatches) monthly"
+    source_url: https://www.siam.in
+    how_to: "Enter domestic two-wheeler dispatches (units) for the month from SIAM. Growth is worked out for you."
+    entry_unit: "units sold"
+    example: "SIAM says 18,50,000 two-wheelers were dispatched in November → type 1850000"
+    what: "How many more motorcycles and scooters were sent to dealers than a year ago."
+    why: "Shows spending by the mass market and villages (Hero, Bajaj, TVS, Eicher)."
+    rising: "Mass and village spending recovering."
+    falling: "Ordinary households under pressure."
+    rule: "Two-wheeler and FMCG sales often move together (same customers)."
+
+  - id: tractor_sales
+    name: "Tractor sales growth"
+    series: tractor_sales
+    manual: true
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    sectors: [auto, fmcg]
+    source: "Company releases (M&M, Escorts) / TMA"
+    source_url: https://www.mahindra.com
+    how_to: "Enter domestic tractor sales (units): industry total, or M&M farm equipment domestic sales as a stand-in. Growth is worked out for you."
+    entry_unit: "units sold"
+    example: "Domestic tractor sales were 72,000 in November → type 72000"
+    what: "How many more tractors were sold than a year ago."
+    why: "The purest signal of how farmers are doing."
+    rising: "Farm economy healthy (good monsoon, good crop prices)."
+    falling: "Rural stress."
+    rule: "Depends heavily on the monsoon; a good monsoon usually lifts sales in Oct-Mar."
+
+  - id: cv_sales
+    name: "Truck & bus sales growth"
+    series: cv_sales
+    manual: true
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 8
+    bad_below: 0
+    ref_lines: [0]
+    panic:
+      - {below: -15, text: "Truck sales are collapsing. Goods movement and construction are slowing, often an early sign of a wider slowdown."}
+    sectors: [auto, capgoods]
+    source: "SIAM (factory dispatches) monthly"
+    source_url: https://www.siam.in
+    how_to: "Enter domestic commercial vehicle dispatches (units) for the month from SIAM. Growth is worked out for you."
+    entry_unit: "units sold"
+    example: "SIAM says 82,000 commercial vehicles were dispatched in November → type 82000"
+    what: "How many more trucks and buses were sent to dealers than a year ago."
+    why: "Shows goods movement and the construction cycle (Tata Motors CV, Ashok Leyland, Eicher)."
+    rising: "Goods movement and infrastructure activity strong."
+    falling: "Freight cycle slowing."
+    rule: "One of the most up-and-down segments; booms and busts come every 4-6 years."
+
+  - id: upi_value
+    name: "UPI payments growth"
+    series: upi_value
+    manual: true
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 20
+    bad_below: 10
+    sectors: [banking, retail]
+    source: "NPCI monthly statistics"
+    source_url: https://www.npci.org.in/what-we-do/upi/product-statistics
+    how_to: "Enter the UPI value for the month in ₹ crore from NPCI product statistics. Growth is worked out for you."
+    entry_unit: "₹ crore"
+    example: "NPCI shows UPI payments of ₹27.5 lakh crore in November. 1 lakh crore = 1,00,000 crore, so type 2750000"
+    what: "How much more money moved through UPI than a year ago."
+    why: "A real-time view of digital spending; matters for fintechs and banks' fee income."
+    rising: "Digital spending growing fast."
+    falling: "UPI is maturing or spending is slowing."
+    rule: "Growth naturally slows as UPI matures; compare with nominal GDP growth."
+
+  - id: power_demand
+    name: "Electricity demand growth"
+    series: power_demand
+    manual: true
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 1
+    sectors: [energy]
+    source: "Grid-India / CEA monthly energy met"
+    source_url: https://grid-india.in
+    how_to: "Enter all-India energy met (billion units) for the month. Growth is worked out for you."
+    entry_unit: "billion units (BU)"
+    example: "Energy met in November was 135 BU → type 135"
+    what: "How much more electricity India used than a year ago."
+    why: "Hard data on activity and the main driver for power companies and coal."
+    rising: "Activity strong."
+    falling: "Demand soft (check the weather)."
+    rule: "Heatwaves and the monsoon cause most monthly swings."
+
+  - id: housing_sales
+    name: "Home sales growth (top 7 cities)"
+    series: housing_sales
+    manual: true
+    transform: yoy
+    kind: growth
+    unit: "%"
+    freq: Q
+    good: up
+    good_above: 10
+    bad_below: -5
+    ref_lines: [0]
+    panic:
+      - {below: -20, text: "Home sales are crashing. Developers' cash flows dry up, construction slows and cement, steel and home-loan businesses all suffer."}
+    sectors: [realestate]
+    source: "Anarock / PropEquity quarterly press releases"
+    source_url: https://www.anarock.com
+    how_to: "Enter quarterly homes sold in the top 7 cities (date it at quarter end, e.g. 2026-09-30). Growth is worked out for you."
+    entry_unit: "homes sold"
+    example: "About 1,05,000 homes were sold in the top 7 cities in Jul-Sep → choose that quarter and type 105000"
+    what: "How many more homes were sold in India's biggest cities than a year ago."
+    why: "The core demand signal for property developers and home-loan companies."
+    rising: "Housing upcycle. Good for developers, cement, home loans and building materials."
+    falling: "Housing demand cooling."
+    rule: "Property cycles are long (5-8 years)."
+
+  - id: core_sector_yoy
+    name: "Core industries growth (8 core)"
+    series: core_sector_yoy
+    manual: true
+    kind: growth
+    unit: "%"
+    freq: M
+    good: up
+    good_above: 6
+    bad_below: 2
+    ref_lines: [0]
+    panic:
+      - {below: -2, text: "Coal, steel, cement, power and fuel output is shrinking together, a strong early warning of an industrial slowdown."}
+    section: growth
+    sectors: [capgoods, realestate, energy, metals]
+    source: "Office of Economic Adviser (monthly, around the 20th)"
+    source_url: https://eaindustry.nic.in
+    how_to: "Enter the % growth of the Index of Eight Core Industries vs a year ago (out around the 20th of the next month)."
+    entry_unit: "% growth"
+    example: "The core sector index grew 3.8% in October → choose Oct and type 3.8"
+    what: "Growth in output of coal, crude oil, natural gas, refinery products, fertilisers, steel, cement and electricity."
+    why: "About 40% of factory output and out about 10 days before the IIP."
+    rising: "Core industries strong."
+    falling: "Core industries weakening."
+    rule: "Check the cement and steel parts for construction-related sectors."
+
+  # ------------------------------------------------------------------ LONG RUN (World Bank, annual)
+  - id: wb_gdp_growth
+    name: "GDP growth (yearly, World Bank)"
+    series: wb_gdp_growth
+    kind: growth
+    unit: "%"
+    freq: A
+    good: up
+    section: longrun
+    sectors: []
+    source: "World Bank WDI"
+    source_url: https://data.worldbank.org/country/india
+    what: "India's GDP growth for each calendar year."
+    why: "Long-run context: how fast India grows in a normal year."
+    rising: "Faster long-run growth."
+    falling: "Slower long-run growth."
+    rule: "India's average since 1991 is about 6-6.5%."
+  - id: wb_current_account_gdp
+    name: "Current account balance (% of GDP)"
+    series: wb_current_account_gdp
+    kind: rate
+    unit: "% of GDP"
+    freq: A
+    good: up
+    bad_below: -2.5
+    good_above: -1
+    ref_lines: [0]
+    panic:
+      - {below: -3, text: "India is spending far more abroad than it earns. This made the rupee crash in 2013 (the 'taper tantrum')."}
+    section: longrun
+    sectors: []
+    source: "World Bank WDI"
+    source_url: https://data.worldbank.org/country/india
+    what: "All money India earns from abroad (exports, services, money sent home) minus all it pays abroad, as % of GDP."
+    why: "A deficit above about 2.5% of GDP has made the rupee vulnerable in the past."
+    rising: "External position improving."
+    falling: "More dependent on foreign money."
+    rule: "Below -2.5% is the danger zone for India."
+  - id: wb_private_credit_gdp
+    name: "Private loans (% of GDP)"
+    series: wb_private_credit_gdp
+    kind: rate
+    unit: "% of GDP"
+    freq: A
+    good: up
+    section: longrun
+    sectors: [banking]
+    source: "World Bank WDI"
+    source_url: https://data.worldbank.org/country/india
+    what: "Bank loans to companies and people as a share of the economy."
+    why: "India's ratio is low compared with China and rich countries (100%+), which is the long-run growth story for Indian banks."
+    rising: "More people and businesses are using loans."
+    falling: "Borrowers are reducing debt."
+    rule: "Slow-moving. A structural, not monthly, indicator."
+  - id: wb_gfcf_gdp
+    name: "Investment rate (% of GDP, yearly)"
+    series: wb_gfcf_gdp
+    kind: rate
+    unit: "% of GDP"
+    freq: A
+    good: up
+    section: longrun
+    sectors: [capgoods]
+    source: "World Bank WDI"
+    source_url: https://data.worldbank.org/country/india
+    what: "Investment in new assets as % of GDP, by year."
+    why: "Long view of India's investment cycles (boom 2003-2011, slump 2012-2020)."
+    rising: "Investment cycle."
+    falling: "Investment slump."
+    rule: "Compare today's quarterly investment rate with this history."

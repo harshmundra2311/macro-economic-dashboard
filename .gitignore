@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+
+# local database and download cache (rebuilt by "Refresh macro data" / "Refresh company data")
+data/dashboard.db
+data/raw/
+
+# your own hand-entered numbers stay on this computer
+data/manual/*.csv
+!data/manual/.gitkeep
