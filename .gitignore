@@ -5,6 +5,3 @@ __pycache__/
 data/dashboard.db
 data/raw/
 
-# your own hand-entered numbers stay on this computer
-data/manual/*.csv
-!data/manual/.gitkeep
